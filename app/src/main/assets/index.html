@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MalzemeBul</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 14px; background: #f4f6f8; color: #111; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    h2 { margin: 0 0 8px; font-size: 20px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    input[type="text"] { flex: 1; min-width: 180px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
+    button, .btn { padding: 11px 14px; border: none; border-radius: 8px; background: #0f766e; color: #fff; font-weight: 600; cursor: pointer; font-size: 14px; }
+    button.secondary { background: #334155; }
+    .status { font-size: 13px; color: #475569; margin-top: 8px; }
+    video { width: 100%; max-height: 260px; border-radius: 10px; background: #000; margin-top: 8px; display: none; }
+    .result { border-left: 4px solid #0f766e; padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; border-radius: 6px; }
+    .meta { font-size: 13px; color: #334155; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>MalzemeBul</h2>
+    <div class="row">
+      <input id="excelInput" type="file" accept=".xlsx,.xls" />
+      <button class="secondary" onclick="clearCache()">Önbelleği Temizle</button>
+    </div>
+    <div id="dbStatus" class="status">VERİ.xlsx henüz yüklenmedi.</div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <input id="queryInput" type="text" placeholder="Malzeme no, açıklama veya barkod (EAN/UPC)..." oninput="search()" />
+      <button onclick="search()">Ara</button>
+    </div>
+    <div class="row">
+      <button onclick="startCamera()">Kamera ile Tara</button>
+      <button class="secondary" onclick="stopCamera()">Kamerayı Kapat</button>
+      <label class="btn secondary">
+        Galeriden Tara
+        <input id="imgInput" type="file" accept="image/*" style="display:none" onchange="scanImage(event)" />
+      </label>
+    </div>
+    <video id="video" playsinline muted></video>
+    <div id="scanStatus" class="status"></div>
+  </div>
+
+  <div class="card">
+    <div id="resultsStatus" class="status">Sonuçlar burada görünür.</div>
+    <div id="results"></div>
+  </div>
+
+  <script>
+    const DB_NAME = "MalzemeBulDB";
+    const STORE = "items";
+    let items = [];
+    let codeReader = null;
+    let scanning = false;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) {
+            db.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToDB(rows) {
+      const db = await openDB();
+      const tx = db.transaction(STORE, "readwrite");
+      const store = tx.objectStore(STORE);
+      store.clear();
+      const chunkSize = 2000;
+      for (let i = 0; i < rows.length; i += chunkSize) {
+        const chunk = rows.slice(i, i + chunkSize);
+        chunk.forEach(r => store.add(r));
+      }
+      return new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadFromDB() {
+      const db = await openDB();
+      const tx = db.transaction(STORE, "readonly");
+      const store = tx.objectStore(STORE);
+      return new Promise((resolve, reject) => {
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function clearCache() {
+      const db = await openDB();
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).clear();
+      items = [];
+      document.getElementById("dbStatus").textContent = "Önbellek temizlendi.";
+      document.getElementById("results").innerHTML = "";
+    }
+
+    document.getElementById("excelInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById("dbStatus").textContent = "Excel okunuyor, lütfen bekleyin...";
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array", raw: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" });
+
+      const parsed = [];
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const matNo = String(r[0] ?? "").trim();
+        const desc = String(r[1] ?? "").trim();
+        const ean = String(r[2] ?? "").trim();
+        if (i === 0 && /malzeme|material|ean|barkod/i.test(matNo + " " + ean)) continue;
+        if (!matNo && !desc && !ean) continue;
+        parsed.push({ matNo, desc, ean });
+      }
+
+      await saveToDB(parsed);
+      items = parsed;
+      document.getElementById("dbStatus").textContent = `Yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt (${file.name})`;
+      search();
+    });
+
+    function search() {
+      const q = document.getElementById("queryInput").value.trim().toLowerCase();
+      const box = document.getElementById("results");
+      const status = document.getElementById("resultsStatus");
+      if (!q) {
+        box.innerHTML = "";
+        status.textContent = items.length ? `Toplam ${items.length.toLocaleString("tr-TR")} kayıt hazır.` : "Arama için metin girin veya barkod tarayın.";
+        return;
+      }
+      const matches = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (
+          it.ean.toLowerCase().includes(q) ||
+          it.matNo.toLowerCase().includes(q) ||
+          it.desc.toLowerCase().includes(q)
+        ) {
+          matches.push(it);
+          if (matches.length >= 100) break;
+        }
+      }
+      status.textContent = matches.length === 100 ? "İlk 100 eşleşme gösteriliyor." : `${matches.length} eşleşme bulundu.`;
+      box.innerHTML = matches.map(m => `
+        <div class="result">
+          <div><strong>${escapeHtml(m.desc || "Açıklama yok")}</strong></div>
+          <div class="meta">Malzeme No: <strong>${escapeHtml(m.matNo)}</strong> | EAN/UPC: <strong>${escapeHtml(m.ean)}</strong></div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    async function startCamera() {
+      if (!window.ZXing) {
+        document.getElementById("scanStatus").textContent = "Barkod kütüphanesi yüklenemedi (internet gerekebilir).";
+        return;
+      }
+      stopCamera();
+      codeReader = new ZXing.BrowserMultiFormatReader();
+      const video = document.getElementById("video");
+      video.style.display = "block";
+      scanning = true;
+      document.getElementById("scanStatus").textContent = "Kamera açılıyor...";
+      try {
+        await codeReader.decodeFromConstraints(
+          { video: { facingMode: { ideal: "environment" } } },
+          video,
+          (result, err) => {
+            if (!scanning) return;
+            if (result) {
+              const code = String(result.getText()).trim();
+              document.getElementById("queryInput").value = code;
+              document.getElementById("scanStatus").textContent = `Okunan barkod: ${code}`;
+              stopCamera();
+              search();
+            }
+          }
+        );
+      } catch (e) {
+        document.getElementById("scanStatus").textContent = "Kamera açılamadı: " + e.message;
+      }
+    }
+
+    function stopCamera() {
+      scanning = false;
+      if (codeReader) {
+        try { codeReader.reset(); } catch (_) {}
+        codeReader = null;
+      }
+      const video = document.getElementById("video");
+      video.style.display = "none";
+    }
+
+    async function scanImage(event) {
+      const file = event.target.files[0];
+      if (!file || !window.ZXing) return;
+      const reader = new ZXing.BrowserMultiFormatReader();
+      const url = URL.createObjectURL(file);
+      try {
+        const res = await reader.decodeFromImageUrl(url);
+        const code = String(res.getText()).trim();
+        document.getElementById("queryInput").value = code;
+        document.getElementById("scanStatus").textContent = `Görselden okunan barkod: ${code}`;
+        search();
+      } catch (_) {
+        document.getElementById("scanStatus").textContent = "Görselde barkod bulunamadı.";
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    (async () => {
+      try {
+        items = await loadFromDB();
+        if (items.length) {
+          document.getElementById("dbStatus").textContent = `Önbellekten yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt.`;
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
