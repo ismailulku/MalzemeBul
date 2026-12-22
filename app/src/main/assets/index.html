@@ -406,7 +406,7 @@
     <section class="card">
       <div class="search-row">
         <div class="search-wrap">
-          <input id="queryInput" type="text" placeholder="Barkod girin veya tarayın..." autocomplete="off" oninput="search()" />
+          <input id="queryInput" type="text" placeholder="Barkod girin, Enter'a basın veya tarayın..." autocomplete="off" onkeydown="handleSearchKey(event)" />
           <button id="micBtn" class="wave-btn" type="button" title="Sesle ara" aria-label="Sesle ara" onclick="toggleVoiceSearch()">
             <span class="wave-bars" aria-hidden="true">
               <i></i><i></i><i></i><i></i><i></i>
@@ -426,7 +426,7 @@
       </div>
 
       <div id="timerPill" class="timer-pill">
-        <span id="timerText">Kamera 10 sn içinde kapanacak (10...)</span>
+        <span id="timerText">Kamera 15 sn içinde kapanacak (15...)</span>
       </div>
 
       <div id="scannerBox" class="scanner-box">
@@ -444,7 +444,7 @@
     </section>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.3</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.4</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -475,13 +475,18 @@
   <script>
     const DB_NAME = "MalzemeBulDB";
     const STORE = "items";
+    const CAMERA_TIMEOUT_SEC = 15;
+
     let items = [];
     let codeReader = null;
     let scanning = false;
     let countdownTimer = null;
-    let remainingSec = 10;
+    let landscapeTimer = null;
+    let landscapeBusy = false;
+    let remainingSec = CAMERA_TIMEOUT_SEC;
     let recognition = null;
     let listening = false;
+    let landscapeCanvas = null;
 
     const settingsModal = document.getElementById("settingsModal");
     const scannerBox = document.getElementById("scannerBox");
@@ -507,10 +512,17 @@
       showToast._t = setTimeout(() => { el.textContent = ""; }, 2200);
     }
 
+    function handleSearchKey(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        search();
+      }
+    }
+
     function toggleVoiceSearch() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        document.getElementById("scanStatus").textContent = "Bu cihaz/WebView sesle aramayı desteklemiyor.";
+        document.getElementById("scanStatus").textContent = "Bu WebView sesle aramayı desteklemiyor (Manifest/MainActivity mikrofon izni gerekebilir).";
         return;
       }
       if (listening && recognition) {
@@ -532,8 +544,9 @@
         document.getElementById("scanStatus").textContent = `Sesli arama: ${spoken}`;
         search();
       };
-      recognition.onerror = () => {
-        document.getElementById("scanStatus").textContent = "Ses alınamadı veya mikrofon izni verilmedi.";
+      recognition.onerror = (e) => {
+        const err = e && e.error ? e.error : "izin/destek";
+        document.getElementById("scanStatus").textContent = `Ses alınamadı (${err}). Uygulama izinlerinde mikrofon izni görünmüyorsa MainActivity/Manifest kontrolü gerekir.`;
       };
       recognition.onend = () => {
         listening = false;
@@ -726,6 +739,65 @@
       else startCamera();
     }
 
+    function createFastReader() {
+      if (ZXing.DecodeHintType && ZXing.BrowserMultiFormatReader) {
+        const hints = new Map();
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+        return new ZXing.BrowserMultiFormatReader(hints);
+      }
+      return new ZXing.BrowserMultiFormatReader();
+    }
+
+    function handleCameraCode(rawCode, sourceLabel) {
+      if (!scanning || !rawCode) return;
+      const cleaned = String(rawCode).trim();
+      if (!cleaned) return;
+      const found = findMatchingItemFromRawText(cleaned);
+      const target = found ? (found.item.ean || found.item.matNo) : cleaned;
+      const input = document.getElementById("queryInput");
+      input.value = target;
+      document.getElementById("scanStatus").textContent = `Okunan barkod (${sourceLabel}): ${target}`;
+      stopCamera();
+      search();
+    }
+
+    function startLandscapeAssist(video) {
+      clearInterval(landscapeTimer);
+      if (!landscapeCanvas) landscapeCanvas = document.createElement("canvas");
+      const assistReader = createFastReader();
+
+      landscapeTimer = setInterval(async () => {
+        if (!scanning || landscapeBusy) return;
+        if (!video.videoWidth || !video.videoHeight) return;
+        landscapeBusy = true;
+        try {
+          const vw = video.videoWidth;
+          const vh = video.videoHeight;
+          const scale = Math.min(1, 640 / Math.max(vw, vh));
+          const sw = Math.max(1, Math.floor(vw * scale));
+          const sh = Math.max(1, Math.floor(vh * scale));
+
+          landscapeCanvas.width = sh;
+          landscapeCanvas.height = sw;
+          const ctx = landscapeCanvas.getContext("2d");
+          ctx.save();
+          ctx.translate(landscapeCanvas.width / 2, landscapeCanvas.height / 2);
+          ctx.rotate(Math.PI / 2);
+          ctx.drawImage(video, -sw / 2, -sh / 2, sw, sh);
+          ctx.restore();
+
+          const dataUrl = landscapeCanvas.toDataURL("image/jpeg", 0.72);
+          const res = await assistReader.decodeFromImageUrl(dataUrl);
+          if (res && res.getText()) {
+            handleCameraCode(res.getText(), "yatay");
+          }
+        } catch (_) {
+        } finally {
+          landscapeBusy = false;
+        }
+      }, 950);
+    }
+
     async function startCamera() {
       if (!window.ZXing) {
         document.getElementById("scanStatus").textContent = "Barkod kütüphanesi yüklenemedi (internet bağlantısı gerekli).";
@@ -736,14 +808,14 @@
         return;
       }
       stopCamera();
-      codeReader = new ZXing.BrowserMultiFormatReader();
+      codeReader = createFastReader();
       const video = document.getElementById("video");
       scannerBox.classList.add("active");
       scanning = true;
       scanBtn.innerHTML = '⏹<span>Kapat</span>';
 
-      remainingSec = 10;
-      timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (10...)`;
+      remainingSec = CAMERA_TIMEOUT_SEC;
+      timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (${remainingSec}...)`;
       timerPill.classList.add("active");
       document.getElementById("scanStatus").textContent = "Kamera açılıyor...";
 
@@ -751,10 +823,10 @@
         remainingSec -= 1;
         if (remainingSec <= 0) {
           stopCamera();
-          document.getElementById("scanStatus").textContent = "10 saniye doldu, kamera kapatıldı.";
+          document.getElementById("scanStatus").textContent = `${CAMERA_TIMEOUT_SEC} saniye doldu, kamera kapatıldı.`;
           return;
         }
-        timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (10...)`;
+        timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (${remainingSec}...)`;
       }, 1000);
 
       try {
@@ -763,18 +835,10 @@
           video,
           (result) => {
             if (!scanning || !result) return;
-            const rawCode = String(result.getText() || "").trim();
-            if (!rawCode) return;
-
-            const found = findMatchingItemFromRawText(rawCode);
-            const target = found ? (found.item.ean || found.item.matNo) : rawCode;
-            const input = document.getElementById("queryInput");
-            input.value = target;
-            document.getElementById("scanStatus").textContent = `Okunan barkod: ${target}`;
-            stopCamera();
-            search();
+            handleCameraCode(result.getText(), "kamera");
           }
         );
+        startLandscapeAssist(video);
       } catch (e) {
         stopCamera();
         document.getElementById("scanStatus").textContent = "Kamera açılamadı: " + (e && e.message ? e.message : "İzin veya WebView ayarı gerekli.");
@@ -783,8 +847,11 @@
 
     function stopCamera() {
       scanning = false;
+      landscapeBusy = false;
       clearInterval(countdownTimer);
+      clearInterval(landscapeTimer);
       countdownTimer = null;
+      landscapeTimer = null;
       timerPill.classList.remove("active");
       if (codeReader) {
         try { codeReader.reset(); } catch (_) {}
@@ -841,7 +908,7 @@
       const file = event.target.files[0];
       if (!file || !window.ZXing) return;
       document.getElementById("scanStatus").textContent = "Görsel döndürülerek ve kırpılarak taranıyor...";
-      const reader = new ZXing.BrowserMultiFormatReader();
+      const reader = createFastReader();
       const angles = [0, 90, 270, 180];
       const crops = [
         { x: 0, y: 0, w: 1, h: 1 },
