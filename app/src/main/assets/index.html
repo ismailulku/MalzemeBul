@@ -8,51 +8,64 @@
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
     :root {
-      --bg-1: #071923;
-      --bg-2: #0f333d;
-      --card: rgba(14, 42, 50, 0.84);
-      --border: rgba(94, 234, 212, 0.24);
-      --text: #eef8f7;
-      --muted: #9ec5c2;
-      --accent: #10b981;
+      --bg-1: #041724;
+      --bg-2: #0c3547;
+      --glow: rgba(34, 211, 238, 0.16);
+      --card: rgba(10, 38, 52, 0.82);
+      --border: rgba(103, 232, 249, 0.25);
+      --text: #eef9ff;
+      --muted: #9ec7d8;
+      --accent: #22d3ee;
       --laser: #ef4444;
-      --surface: rgba(5, 21, 27, 0.78);
+      --surface: rgba(4, 19, 29, 0.82);
     }
 
     body[data-theme="emerald"] {
-      --bg-1: #051d1a;
-      --bg-2: #0b3a34;
-      --card: rgba(11, 52, 46, 0.86);
-      --border: rgba(94, 234, 212, 0.26);
-      --accent: #2dd4bf;
-      --surface: rgba(5, 26, 23, 0.82);
-    }
-
-    body[data-theme="slate"] {
-      --bg-1: #0f172a;
-      --bg-2: #1e293b;
-      --card: rgba(30, 41, 59, 0.88);
-      --border: rgba(148, 163, 184, 0.28);
-      --accent: #38bdf8;
-      --surface: rgba(15, 23, 42, 0.84);
+      --bg-1: #031f16;
+      --bg-2: #0d4a36;
+      --glow: rgba(52, 211, 153, 0.18);
+      --card: rgba(7, 46, 33, 0.84);
+      --border: rgba(110, 231, 183, 0.28);
+      --text: #ecfdf5;
+      --muted: #9ce3c6;
+      --accent: #34d399;
+      --surface: rgba(3, 25, 18, 0.84);
     }
 
     body[data-theme="indigo"] {
-      --bg-1: #0b102b;
-      --bg-2: #1b2456;
-      --card: rgba(24, 34, 78, 0.86);
-      --border: rgba(165, 180, 252, 0.28);
+      --bg-1: #0c0a26;
+      --bg-2: #281d66;
+      --glow: rgba(129, 140, 248, 0.22);
+      --card: rgba(24, 20, 66, 0.86);
+      --border: rgba(165, 180, 252, 0.3);
+      --text: #eef2ff;
+      --muted: #b6c0f7;
       --accent: #818cf8;
-      --surface: rgba(11, 16, 43, 0.84);
+      --surface: rgba(12, 10, 38, 0.86);
     }
 
     body[data-theme="graphite"] {
-      --bg-1: #090b10;
-      --bg-2: #161b26;
-      --card: rgba(22, 27, 38, 0.9);
-      --border: rgba(226, 232, 240, 0.22);
+      --bg-1: #0b0c10;
+      --bg-2: #27231a;
+      --glow: rgba(245, 158, 11, 0.18);
+      --card: rgba(24, 24, 29, 0.88);
+      --border: rgba(251, 191, 36, 0.28);
+      --text: #fefce8;
+      --muted: #d4c9a8;
       --accent: #f59e0b;
-      --surface: rgba(9, 11, 16, 0.86);
+      --surface: rgba(12, 12, 16, 0.88);
+    }
+
+    body[data-theme="crimson"] {
+      --bg-1: #1f0712;
+      --bg-2: #54132d;
+      --glow: rgba(244, 63, 94, 0.2);
+      --card: rgba(45, 12, 26, 0.86);
+      --border: rgba(251, 113, 133, 0.3);
+      --text: #fff1f2;
+      --muted: #f2b6c2;
+      --accent: #fb7185;
+      --surface: rgba(24, 6, 14, 0.86);
     }
 
     * { box-sizing: border-box; }
@@ -62,7 +75,11 @@
       min-height: 100vh;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: var(--text);
-      background: radial-gradient(circle at top left, var(--bg-2), var(--bg-1) 70%);
+      background:
+        radial-gradient(circle at 18% 8%, var(--glow), transparent 45%),
+        radial-gradient(circle at 85% 22%, rgba(14, 165, 233, 0.12), transparent 42%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 28px),
+        linear-gradient(160deg, var(--bg-2), var(--bg-1) 68%);
       display: flex;
       flex-direction: column;
     }
@@ -81,9 +98,9 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255,255,255,0.07);
     }
 
     .header-card {
@@ -99,10 +116,7 @@
       gap: 12px;
     }
 
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
+    .brand-title { font-size: 1.25rem; font-weight: 700; }
 
     .header-actions {
       display: flex;
@@ -114,10 +128,10 @@
     .count-badge {
       font-size: 0.8rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid rgba(52, 211, 153, 0.5);
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.55);
       color: #a7f3d0;
     }
 
@@ -127,16 +141,46 @@
       align-items: center;
     }
 
+    .search-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding-right: 6px;
+    }
+
     input[type="text"] {
       flex: 1;
       min-width: 0;
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: none;
+      background: transparent;
       color: var(--text);
       font-size: 15px;
       outline: none;
+    }
+
+    .mic-btn {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      color: var(--accent);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mic-btn.listening {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: #ef4444;
+      color: #fecaca;
     }
 
     button, .btn {
@@ -144,7 +188,7 @@
       background: var(--surface);
       color: var(--text);
       padding: 10px 14px;
-      border-radius: 12px;
+      border-radius: 13px;
       cursor: pointer;
       font-weight: 700;
       font-size: 14px;
@@ -161,9 +205,9 @@
       margin-top: 10px;
     }
 
-    .btn-cam { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; padding: 14px 8px; flex-direction: column; }
-    .btn-gal { background: linear-gradient(135deg, #2563eb, #1e3a8a); border: none; color: #fff; padding: 14px 8px; flex-direction: column; }
-    .btn-clr { background: linear-gradient(135deg, #ea580c, #9a3412); border: none; color: #fff; padding: 14px 8px; flex-direction: column; }
+    .btn-cam { background: linear-gradient(145deg, #10b981, #047857); border: none; color: #fff; padding: 14px 8px; flex-direction: column; box-shadow: 0 8px 18px rgba(16,185,129,0.22); }
+    .btn-gal { background: linear-gradient(145deg, #3b82f6, #1d4ed8); border: none; color: #fff; padding: 14px 8px; flex-direction: column; box-shadow: 0 8px 18px rgba(59,130,246,0.22); }
+    .btn-clr { background: linear-gradient(145deg, #f97316, #b45309); border: none; color: #fff; padding: 14px 8px; flex-direction: column; box-shadow: 0 8px 18px rgba(249,115,22,0.22); }
 
     .timer-pill {
       display: none;
@@ -193,12 +237,7 @@
 
     .scanner-box.active { display: block; }
 
-    video {
-      width: 100%;
-      max-height: 270px;
-      object-fit: cover;
-      display: block;
-    }
+    video { width: 100%; max-height: 270px; object-fit: cover; display: block; }
 
     .laser {
       position: absolute;
@@ -229,7 +268,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.74);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -251,11 +290,7 @@
       gap: 12px;
     }
 
-    .theme-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .result-badge {
       display: inline-flex;
@@ -327,7 +362,10 @@
 
     <section class="card">
       <div class="search-row">
-        <input id="queryInput" type="text" placeholder="Barkod girin veya tarayın..." autocomplete="off" oninput="search()" />
+        <div class="search-wrap">
+          <input id="queryInput" type="text" placeholder="Barkod girin veya tarayın..." autocomplete="off" oninput="search()" />
+          <button id="micBtn" class="mic-btn" type="button" title="Sesle ara" onclick="toggleVoiceSearch()">🎤</button>
+        </div>
         <button type="button" onclick="search()">🔍 Ara</button>
       </div>
 
@@ -359,7 +397,7 @@
     </section>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.0</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.2</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -368,11 +406,11 @@
       <div>
         <div class="field-label" style="margin-bottom:6px;">Tema Seçimi</div>
         <div class="theme-grid">
-          <button type="button" data-theme-choice="navy">Deep Navy</button>
-          <button type="button" data-theme-choice="emerald">Zümrüt</button>
-          <button type="button" data-theme-choice="slate">Arduvaz</button>
-          <button type="button" data-theme-choice="indigo">İndigo</button>
-          <button type="button" data-theme-choice="graphite" style="grid-column:span 2;">Grafit Altın</button>
+          <button type="button" data-theme-choice="navy">Navy Teal</button>
+          <button type="button" data-theme-choice="emerald">Emerald Mint</button>
+          <button type="button" data-theme-choice="indigo">Royal Indigo</button>
+          <button type="button" data-theme-choice="graphite">Amber Graphite</button>
+          <button type="button" data-theme-choice="crimson" style="grid-column:span 2;">Crimson Rose</button>
         </div>
       </div>
 
@@ -393,8 +431,11 @@
     let items = [];
     let codeReader = null;
     let scanning = false;
+    let lastDecodedAt = 0;
     let countdownTimer = null;
     let remainingSec = 10;
+    let recognition = null;
+    let listening = false;
 
     const settingsModal = document.getElementById("settingsModal");
     const scannerBox = document.getElementById("scannerBox");
@@ -402,6 +443,7 @@
     const timerText = document.getElementById("timerText");
     const scanBtn = document.getElementById("scanBtn");
     const countBadge = document.getElementById("countBadge");
+    const micBtn = document.getElementById("micBtn");
 
     function updateCountBadge() {
       countBadge.textContent = `${items.length.toLocaleString("tr-TR")} kayıt`;
@@ -417,6 +459,41 @@
       el.textContent = msg;
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => { el.textContent = ""; }, 2200);
+    }
+
+    function toggleVoiceSearch() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        document.getElementById("scanStatus").textContent = "Bu cihaz/WebView sesle aramayı desteklemiyor.";
+        return;
+      }
+      if (listening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.lang = "tr-TR";
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        listening = true;
+        micBtn.classList.add("listening");
+        document.getElementById("scanStatus").textContent = "Dinleniyor...";
+      };
+      recognition.onresult = (event) => {
+        const spoken = String(event.results[0][0].transcript || "").trim();
+        const input = document.getElementById("queryInput");
+        input.value = spoken;
+        document.getElementById("scanStatus").textContent = `Sesli arama: ${spoken}`;
+        search();
+      };
+      recognition.onerror = () => {
+        document.getElementById("scanStatus").textContent = "Ses alınamadı veya mikrofon izni verilmedi.";
+      };
+      recognition.onend = () => {
+        listening = false;
+        micBtn.classList.remove("listening");
+      };
+      recognition.start();
     }
 
     function openDB() {
@@ -530,6 +607,36 @@
       showToast(`${label} kopyalandı`);
     }
 
+    function findMatchingItemFromRawText(rawText) {
+      const cleaned = String(rawText || "").trim();
+      if (!cleaned) return null;
+
+      const tokens = Array.from(new Set([
+        cleaned,
+        ...cleaned.split(/[\s,;|/\\\-]+/).filter(Boolean),
+        ...(cleaned.match(/[A-Za-z0-9]{6,}/g) || [])
+      ]));
+
+      for (const token of tokens) {
+        const lower = token.toLowerCase();
+        const exact = items.find(it =>
+          it.ean.trim().toLowerCase() === lower || it.matNo.trim().toLowerCase() === lower
+        );
+        if (exact) return { item: exact, matchedToken: token };
+      }
+
+      for (const token of tokens) {
+        const lower = token.toLowerCase();
+        const partial = items.find(it =>
+          (it.ean && it.ean.toLowerCase().includes(lower)) ||
+          (it.matNo && it.matNo.toLowerCase().includes(lower))
+        );
+        if (partial) return { item: partial, matchedToken: token };
+      }
+
+      return null;
+    }
+
     function search() {
       const q = document.getElementById("queryInput").value.trim().toLowerCase();
       const box = document.getElementById("results");
@@ -586,6 +693,15 @@
       else startCamera();
     }
 
+    function createTryHarderReader() {
+      if (ZXing.DecodeHintType && ZXing.BrowserMultiFormatReader) {
+        const hints = new Map();
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+        return new ZXing.BrowserMultiFormatReader(hints);
+      }
+      return new ZXing.BrowserMultiFormatReader();
+    }
+
     async function startCamera() {
       if (!window.ZXing) {
         document.getElementById("scanStatus").textContent = "Barkod kütüphanesi yüklenemedi (internet bağlantısı gerekli).";
@@ -596,16 +712,17 @@
         return;
       }
       stopCamera();
-      codeReader = new ZXing.BrowserMultiFormatReader();
+      codeReader = createTryHarderReader();
       const video = document.getElementById("video");
       scannerBox.classList.add("active");
       scanning = true;
+      lastDecodedAt = 0;
       scanBtn.innerHTML = '⏹<span>Kapat</span>';
 
       remainingSec = 10;
-      timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (${remainingSec}...)`;
+      timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (10...)`;
       timerPill.classList.add("active");
-      document.getElementById("scanStatus").textContent = "Kamera açılıyor...";
+      document.getElementById("scanStatus").textContent = "Kamera açılıyor (yatay / seri no eşleştirme aktif)...";
 
       countdownTimer = setInterval(() => {
         remainingSec -= 1;
@@ -619,17 +736,38 @@
 
       try {
         await codeReader.decodeFromConstraints(
-          { video: { facingMode: { ideal: "environment" } } },
+          {
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            }
+          },
           video,
           (result) => {
             if (!scanning || !result) return;
-            const code = String(result.getText()).trim();
+            const now = Date.now();
+            if (now - lastDecodedAt < 700) return;
+            lastDecodedAt = now;
+
+            const rawCode = String(result.getText() || "").trim();
+            if (!rawCode) return;
+
+            const found = findMatchingItemFromRawText(rawCode);
             const input = document.getElementById("queryInput");
-            input.value = code;
-            document.getElementById("scanStatus").textContent = `Okunan barkod: ${code}`;
+
+            if (found) {
+              const targetQuery = found.item.ean || found.item.matNo;
+              input.value = targetQuery;
+              document.getElementById("scanStatus").textContent =
+                `Listede eşleşen barkod bulundu: ${targetQuery} (okunan: ${found.matchedToken})`;
+            } else {
+              input.value = rawCode;
+              document.getElementById("scanStatus").textContent = `Okunan barkod: ${rawCode}`;
+            }
+
             stopCamera();
             search();
-            setTimeout(() => { input.value = ""; }, 180);
           }
         );
       } catch (e) {
@@ -656,23 +794,92 @@
       scanBtn.innerHTML = '📷<span>Kamera</span>';
     }
 
+    function loadBitmap(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      });
+    }
+
+    function makeCanvas(img, angle, crop) {
+      const c = crop || { x: 0, y: 0, w: 1, h: 1 };
+      const sx = Math.floor(img.naturalWidth * c.x);
+      const sy = Math.floor(img.naturalHeight * c.y);
+      const sw = Math.max(1, Math.floor(img.naturalWidth * c.w));
+      const sh = Math.max(1, Math.floor(img.naturalHeight * c.h));
+
+      const canvas = document.createElement("canvas");
+      const swap = angle === 90 || angle === 270;
+      canvas.width = swap ? sh : sw;
+      canvas.height = swap ? sw : sh;
+      const ctx = canvas.getContext("2d");
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((angle * Math.PI) / 180);
+      ctx.drawImage(img, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
+      return canvas;
+    }
+
+    async function tryDecodeCanvas(reader, canvas) {
+      try {
+        const res = await reader.decodeFromImageUrl(canvas.toDataURL("image/jpeg", 0.92));
+        const text = String(res.getText() || "").trim();
+        return text || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
     async function scanImage(event) {
       const file = event.target.files[0];
       if (!file || !window.ZXing) return;
-      const reader = new ZXing.BrowserMultiFormatReader();
-      const url = URL.createObjectURL(file);
+      document.getElementById("scanStatus").textContent = "Görsel döndürülerek ve kırpılarak taranıyor...";
+      const reader = createTryHarderReader();
+      const angles = [0, 90, 270, 180];
+      const crops = [
+        { x: 0, y: 0, w: 1, h: 1 },
+        { x: 0.05, y: 0.25, w: 0.9, h: 0.5 },
+        { x: 0, y: 0, w: 1, h: 0.55 },
+        { x: 0, y: 0.45, w: 1, h: 0.55 }
+      ];
+
       try {
-        const res = await reader.decodeFromImageUrl(url);
-        const code = String(res.getText()).trim();
-        const input = document.getElementById("queryInput");
-        input.value = code;
-        document.getElementById("scanStatus").textContent = `Görselden okunan barkod: ${code}`;
-        search();
-        setTimeout(() => { input.value = ""; }, 180);
+        const img = await loadBitmap(file);
+        const candidates = [];
+
+        for (const angle of angles) {
+          for (const crop of crops) {
+            const canvas = makeCanvas(img, angle, crop);
+            const code = await tryDecodeCanvas(reader, canvas);
+            if (code && !candidates.includes(code)) {
+              candidates.push(code);
+              const found = findMatchingItemFromRawText(code);
+              if (found) {
+                const input = document.getElementById("queryInput");
+                input.value = found.item.ean || found.item.matNo;
+                document.getElementById("scanStatus").textContent =
+                  `Listede eşleşen barkod bulundu: ${input.value} (${angle}°)`;
+                search();
+                return;
+              }
+            }
+          }
+        }
+
+        if (candidates.length) {
+          const fallbackCode = candidates[0];
+          const input = document.getElementById("queryInput");
+          input.value = fallbackCode;
+          document.getElementById("scanStatus").textContent = `Okunan kod (listede tam eşleşme yok): ${fallbackCode}`;
+          search();
+        } else {
+          document.getElementById("scanStatus").textContent = "Görselde (0°/90°/180°/270°) barkod bulunamadı.";
+        }
       } catch (_) {
-        document.getElementById("scanStatus").textContent = "Görselde barkod bulunamadı.";
+        document.getElementById("scanStatus").textContent = "Görsel açılamadı.";
       } finally {
-        URL.revokeObjectURL(url);
         event.target.value = "";
       }
     }
