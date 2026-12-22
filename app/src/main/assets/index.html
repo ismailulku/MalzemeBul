@@ -10,57 +10,49 @@
     :root {
       --bg-1: #071923;
       --bg-2: #0f333d;
-      --card: rgba(14, 42, 50, 0.78);
-      --border: rgba(94, 234, 212, 0.22);
+      --card: rgba(14, 42, 50, 0.84);
+      --border: rgba(94, 234, 212, 0.24);
       --text: #eef8f7;
       --muted: #9ec5c2;
       --accent: #10b981;
-      --accent-2: #0ea5e9;
-      --cam-bg: linear-gradient(135deg, #10b981, #059669);
-      --gal-bg: linear-gradient(135deg, #1d4ed8, #1e3a8a);
-      --clr-bg: linear-gradient(135deg, #ea580c, #9a3412);
       --laser: #ef4444;
-      --surface: rgba(5, 21, 27, 0.72);
+      --surface: rgba(5, 21, 27, 0.78);
     }
 
     body[data-theme="emerald"] {
       --bg-1: #051d1a;
       --bg-2: #0b3a34;
-      --card: rgba(11, 52, 46, 0.8);
-      --border: rgba(94, 234, 212, 0.25);
+      --card: rgba(11, 52, 46, 0.86);
+      --border: rgba(94, 234, 212, 0.26);
       --accent: #2dd4bf;
-      --accent-2: #10b981;
-      --surface: rgba(5, 26, 23, 0.75);
+      --surface: rgba(5, 26, 23, 0.82);
     }
 
     body[data-theme="slate"] {
       --bg-1: #0f172a;
       --bg-2: #1e293b;
-      --card: rgba(30, 41, 59, 0.82);
+      --card: rgba(30, 41, 59, 0.88);
       --border: rgba(148, 163, 184, 0.28);
       --accent: #38bdf8;
-      --accent-2: #64748b;
-      --surface: rgba(15, 23, 42, 0.78);
+      --surface: rgba(15, 23, 42, 0.84);
     }
 
     body[data-theme="indigo"] {
       --bg-1: #0b102b;
       --bg-2: #1b2456;
-      --card: rgba(24, 34, 78, 0.8);
-      --border: rgba(165, 180, 252, 0.26);
+      --card: rgba(24, 34, 78, 0.86);
+      --border: rgba(165, 180, 252, 0.28);
       --accent: #818cf8;
-      --accent-2: #4f46e5;
-      --surface: rgba(11, 16, 43, 0.78);
+      --surface: rgba(11, 16, 43, 0.84);
     }
 
     body[data-theme="graphite"] {
       --bg-1: #090b10;
       --bg-2: #161b26;
-      --card: rgba(22, 27, 38, 0.85);
-      --border: rgba(226, 232, 240, 0.2);
+      --card: rgba(22, 27, 38, 0.9);
+      --border: rgba(226, 232, 240, 0.22);
       --accent: #f59e0b;
-      --accent-2: #d97706;
-      --surface: rgba(9, 11, 16, 0.8);
+      --surface: rgba(9, 11, 16, 0.86);
     }
 
     * { box-sizing: border-box; }
@@ -88,11 +80,10 @@
 
     .card {
       background: var(--card);
-      backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     }
 
     .header-card {
@@ -109,9 +100,8 @@
     }
 
     .brand-title {
-      font-size: 1.22rem;
+      font-size: 1.25rem;
       font-weight: 700;
-      line-height: 1.15;
     }
 
     .header-actions {
@@ -126,10 +116,9 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.5);
       color: #a7f3d0;
-      white-space: nowrap;
     }
 
     .search-row {
@@ -150,10 +139,6 @@
       outline: none;
     }
 
-    input[type="text"]:focus {
-      border-color: var(--accent);
-    }
-
     button, .btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -161,46 +146,37 @@
       padding: 10px 14px;
       border-radius: 12px;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.12s ease, opacity 0.12s ease;
-    }
-
-    button:active, .btn:active { transform: scale(0.98); }
-
-    .btn-search {
-      background: rgba(14, 165, 233, 0.22);
-      border-color: rgba(56, 189, 248, 0.45);
-      padding: 12px 16px;
     }
 
     .action-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
+      margin-top: 10px;
     }
 
-    .btn-cam { background: var(--cam-bg); border: none; color: #fff; padding: 13px 10px; }
-    .btn-gal { background: var(--gal-bg); border: none; color: #fff; padding: 13px 10px; }
-    .btn-clr { background: var(--clr-bg); border: none; color: #fff; padding: 13px 10px; }
+    .btn-cam { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; padding: 14px 8px; flex-direction: column; }
+    .btn-gal { background: linear-gradient(135deg, #2563eb, #1e3a8a); border: none; color: #fff; padding: 14px 8px; flex-direction: column; }
+    .btn-clr { background: linear-gradient(135deg, #ea580c, #9a3412); border: none; color: #fff; padding: 14px 8px; flex-direction: column; }
 
     .timer-pill {
       display: none;
       align-items: center;
       justify-content: center;
-      gap: 8px;
       margin-top: 10px;
       padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.5);
       color: #fde68a;
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .timer-pill.active { display: flex; }
@@ -246,12 +222,43 @@
       font-size: 0.9rem;
       margin-top: 8px;
       text-align: center;
+      word-break: break-word;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 400px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .result-badge {
       display: inline-flex;
-      align-items: center;
-      gap: 6px;
       padding: 5px 12px;
       border-radius: 999px;
       background: rgba(16, 185, 129, 0.22);
@@ -276,86 +283,17 @@
       gap: 10px;
       padding: 10px 12px;
       border-radius: 12px;
-      background: rgba(2, 12, 18, 0.55);
+      background: rgba(2, 12, 18, 0.6);
       border: 1px solid rgba(56, 189, 248, 0.25);
       margin-bottom: 10px;
     }
 
-    .field-label {
-      font-size: 0.72rem;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .field-value {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin-top: 2px;
-      word-break: break-all;
-    }
-
-    .desc-box {
-      border-left: 4px solid #f59e0b;
-      padding: 6px 12px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .barcode-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .barcode-visual {
-      background: #fff;
-      color: #111;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 0.78rem;
-      letter-spacing: 2px;
-      text-align: center;
-    }
-
-    .copy-btn {
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-    }
-
-    .toast {
-      text-align: center;
-      font-size: 0.86rem;
-      color: #a7f3d0;
-      margin-top: 10px;
-      min-height: 20px;
-    }
-
-    dialog {
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: var(--bg-2);
-      color: var(--text);
-      padding: 18px;
-      max-width: 390px;
-      width: 92%;
-    }
-
-    .dialog-section {
-      margin: 14px 0;
-      display: grid;
-      gap: 8px;
-    }
-
-    .dialog-section h4 {
-      margin: 0 0 4px;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
+    .field-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .field-value { font-size: 1.12rem; font-weight: 800; word-break: break-all; }
+    .desc-box { border-left: 4px solid #f59e0b; padding: 6px 12px; font-weight: 700; margin-bottom: 12px; }
+    .barcode-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .barcode-visual { background: #fff; color: #111; padding: 6px 10px; border-radius: 8px; font-family: monospace; font-size: 0.75rem; letter-spacing: 2px; }
+    .toast { text-align: center; font-size: 0.86rem; color: #a7f3d0; margin-top: 8px; min-height: 20px; }
 
     footer {
       text-align: center;
@@ -363,7 +301,7 @@
       font-size: 0.84rem;
       color: var(--muted);
       border-top: 1px solid var(--border);
-      background: rgba(4, 12, 20, 0.7);
+      background: rgba(4, 12, 20, 0.72);
     }
   </style>
 </head>
@@ -382,7 +320,7 @@
         <div class="brand-title">MalzemeBul</div>
       </div>
       <div class="header-actions">
-        <button id="openSettingsBtn" type="button">Ayarlar</button>
+        <button id="openSettingsBtn" type="button">⚙ Ayarlar</button>
         <div id="countBadge" class="count-badge">0 kayıt</div>
       </div>
     </section>
@@ -390,16 +328,16 @@
     <section class="card">
       <div class="search-row">
         <input id="queryInput" type="text" placeholder="Barkod girin veya tarayın..." autocomplete="off" oninput="search()" />
-        <button class="btn-search" type="button" onclick="search()">Ara</button>
+        <button type="button" onclick="search()">🔍 Ara</button>
       </div>
 
-      <div class="action-grid" style="margin-top: 10px;">
-        <button id="scanBtn" class="btn-cam" type="button" onclick="toggleCamera()">Kamera</button>
+      <div class="action-grid">
+        <button id="scanBtn" class="btn-cam" type="button" onclick="toggleCamera()">📷<span>Kamera</span></button>
         <label class="btn btn-gal">
-          Galeri
+          🖼<span>Galeri</span>
           <input id="imgInput" type="file" accept="image/*" style="display:none" onchange="scanImage(event)" />
         </label>
-        <button class="btn-clr" type="button" onclick="clearSearch()">Temizle</button>
+        <button class="btn-clr" type="button" onclick="clearSearch()">↻<span>Temizle</span></button>
       </div>
 
       <div id="timerPill" class="timer-pill">
@@ -423,27 +361,31 @@
 
   <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.0</footer>
 
-  <dialog id="settingsDialog">
-    <h3 style="margin:0;">Ayarlar</h3>
+  <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-panel">
+      <h3 style="margin:0;">Ayarlar ve Temalar</h3>
 
-    <div class="dialog-section">
-      <h4>Tema Seçimi</h4>
-      <button type="button" data-theme-choice="navy">Deep Navy / Teal (Varsayılan)</button>
-      <button type="button" data-theme-choice="emerald">Zümrüt Koyu</button>
-      <button type="button" data-theme-choice="slate">Koyu Arduvaz</button>
-      <button type="button" data-theme-choice="indigo">Gece İndigo</button>
-      <button type="button" data-theme-choice="graphite">Grafit Altın</button>
+      <div>
+        <div class="field-label" style="margin-bottom:6px;">Tema Seçimi</div>
+        <div class="theme-grid">
+          <button type="button" data-theme-choice="navy">Deep Navy</button>
+          <button type="button" data-theme-choice="emerald">Zümrüt</button>
+          <button type="button" data-theme-choice="slate">Arduvaz</button>
+          <button type="button" data-theme-choice="indigo">İndigo</button>
+          <button type="button" data-theme-choice="graphite" style="grid-column:span 2;">Grafit Altın</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label" style="margin-bottom:6px;">Excel / CSV Yükle</div>
+        <input id="excelInput" type="file" accept=".xlsx,.xls,.csv,*/*" style="width:100%;color:var(--text);" />
+        <button type="button" style="width:100%;margin-top:8px;" onclick="clearCache()">Önbelleği Temizle</button>
+        <div id="dbStatus" class="status" style="text-align:left;">VERİ.xlsx henüz yüklenmedi.</div>
+      </div>
+
+      <button id="closeSettingsBtn" type="button" style="width:100%;">Kapat</button>
     </div>
-
-    <div class="dialog-section">
-      <h4>Veri Yönetimi</h4>
-      <input id="excelInput" type="file" accept=".xlsx,.xls,.csv" />
-      <button type="button" onclick="clearCache()">Önbelleği Temizle</button>
-      <div id="dbStatus" class="status" style="text-align:left;margin-top:2px;">VERİ.xlsx henüz yüklenmedi.</div>
-    </div>
-
-    <button id="closeSettingsBtn" type="button" style="width:100%;">Kapat</button>
-  </dialog>
+  </div>
 
   <script>
     const DB_NAME = "MalzemeBulDB";
@@ -454,7 +396,7 @@
     let countdownTimer = null;
     let remainingSec = 10;
 
-    const settingsDialog = document.getElementById("settingsDialog");
+    const settingsModal = document.getElementById("settingsModal");
     const scannerBox = document.getElementById("scannerBox");
     const timerPill = document.getElementById("timerPill");
     const timerText = document.getElementById("timerText");
@@ -467,7 +409,7 @@
 
     function applyTheme(theme) {
       document.body.dataset.theme = theme;
-      localStorage.setItem("malzemebul_theme", theme);
+      try { localStorage.setItem("malzemebul_theme", theme); } catch (_) {}
     }
 
     function showToast(msg) {
@@ -498,8 +440,7 @@
       store.clear();
       const chunkSize = 2000;
       for (let i = 0; i < rows.length; i += chunkSize) {
-        const chunk = rows.slice(i, i + chunkSize);
-        chunk.forEach(r => store.add(r));
+        rows.slice(i, i + chunkSize).forEach(r => store.add(r));
       }
       return new Promise((resolve, reject) => {
         tx.oncomplete = resolve;
@@ -544,28 +485,30 @@
     document.getElementById("excelInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      document.getElementById("dbStatus").textContent = "Excel okunuyor, lütfen bekleyin...";
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: "array", raw: true });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" });
-
-      const parsed = [];
-      for (let i = 0; i < rows.length; i++) {
-        const r = rows[i];
-        const matNo = String(r[0] ?? "").trim();
-        const desc = String(r[1] ?? "").trim();
-        const ean = String(r[2] ?? "").trim();
-        if (i === 0 && /malzeme|material|ean|barkod/i.test(matNo + " " + ean)) continue;
-        if (!matNo && !desc && !ean) continue;
-        parsed.push({ matNo, desc, ean });
+      document.getElementById("dbStatus").textContent = "Dosya okunuyor, lütfen bekleyin...";
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array", raw: true });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" });
+        const parsed = [];
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          const matNo = String(r[0] ?? "").trim();
+          const desc = String(r[1] ?? "").trim();
+          const ean = String(r[2] ?? "").trim();
+          if (i === 0 && /malzeme|material|ean|barkod/i.test(matNo + " " + ean)) continue;
+          if (!matNo && !desc && !ean) continue;
+          parsed.push({ matNo, desc, ean });
+        }
+        await saveToDB(parsed);
+        items = parsed;
+        updateCountBadge();
+        document.getElementById("dbStatus").textContent = `Yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt (${file.name})`;
+        search();
+      } catch (err) {
+        document.getElementById("dbStatus").textContent = "Dosya okunamadı: " + (err && err.message ? err.message : err);
       }
-
-      await saveToDB(parsed);
-      items = parsed;
-      updateCountBadge();
-      document.getElementById("dbStatus").textContent = `Yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt (${file.name})`;
-      search();
     });
 
     function copyText(val, label) {
@@ -599,11 +542,7 @@
       const matches = [];
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
-        if (
-          it.ean.toLowerCase().includes(q) ||
-          it.matNo.toLowerCase().includes(q) ||
-          it.desc.toLowerCase().includes(q)
-        ) {
+        if (it.ean.toLowerCase().includes(q) || it.matNo.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q)) {
           matches.push(it);
           if (matches.length >= 100) break;
         }
@@ -619,7 +558,7 @@
               <div class="field-label">Malzeme No</div>
               <div class="field-value">${escapeHtml(m.matNo || "-")}</div>
             </div>
-            <button class="copy-btn" type="button" onclick="copyText('${escapeJs(m.matNo)}', 'Malzeme No')">Kopyala</button>
+            <button type="button" onclick="copyText('${escapeJs(m.matNo)}', 'Malzeme No')">Kopyala</button>
           </div>
           <div class="desc-box">${escapeHtml(m.desc || "Açıklama yok")}</div>
           <div class="barcode-row">
@@ -628,7 +567,7 @@
               <div class="field-value" style="font-size:1rem;">${escapeHtml(m.ean || "-")}</div>
             </div>
             <div class="barcode-visual">||| || ||| | |||<br/>${escapeHtml(m.ean || "")}</div>
-            <button class="copy-btn" type="button" onclick="copyText('${escapeJs(m.ean)}', 'Barkod')">Kopyala</button>
+            <button type="button" onclick="copyText('${escapeJs(m.ean)}', 'Barkod')">Kopyala</button>
           </div>
         </div>
       `).join("");
@@ -649,7 +588,11 @@
 
     async function startCamera() {
       if (!window.ZXing) {
-        document.getElementById("scanStatus").textContent = "Barkod kütüphanesi yüklenemedi (internet gerekebilir).";
+        document.getElementById("scanStatus").textContent = "Barkod kütüphanesi yüklenemedi (internet bağlantısı gerekli).";
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById("scanStatus").textContent = "Bu ekran kameraya erişim desteklemiyor.";
         return;
       }
       stopCamera();
@@ -657,7 +600,7 @@
       const video = document.getElementById("video");
       scannerBox.classList.add("active");
       scanning = true;
-      scanBtn.textContent = "Kapat";
+      scanBtn.innerHTML = '⏹<span>Kapat</span>';
 
       remainingSec = 10;
       timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (${remainingSec}...)`;
@@ -679,3 +622,85 @@
           { video: { facingMode: { ideal: "environment" } } },
           video,
           (result) => {
+            if (!scanning || !result) return;
+            const code = String(result.getText()).trim();
+            const input = document.getElementById("queryInput");
+            input.value = code;
+            document.getElementById("scanStatus").textContent = `Okunan barkod: ${code}`;
+            stopCamera();
+            search();
+            setTimeout(() => { input.value = ""; }, 180);
+          }
+        );
+      } catch (e) {
+        stopCamera();
+        document.getElementById("scanStatus").textContent = "Kamera açılamadı: " + (e && e.message ? e.message : "İzin veya WebView ayarı gerekli.");
+      }
+    }
+
+    function stopCamera() {
+      scanning = false;
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      timerPill.classList.remove("active");
+      if (codeReader) {
+        try { codeReader.reset(); } catch (_) {}
+        codeReader = null;
+      }
+      const video = document.getElementById("video");
+      if (video.srcObject) {
+        try { video.srcObject.getTracks().forEach(t => t.stop()); } catch (_) {}
+        video.srcObject = null;
+      }
+      scannerBox.classList.remove("active");
+      scanBtn.innerHTML = '📷<span>Kamera</span>';
+    }
+
+    async function scanImage(event) {
+      const file = event.target.files[0];
+      if (!file || !window.ZXing) return;
+      const reader = new ZXing.BrowserMultiFormatReader();
+      const url = URL.createObjectURL(file);
+      try {
+        const res = await reader.decodeFromImageUrl(url);
+        const code = String(res.getText()).trim();
+        const input = document.getElementById("queryInput");
+        input.value = code;
+        document.getElementById("scanStatus").textContent = `Görselden okunan barkod: ${code}`;
+        search();
+        setTimeout(() => { input.value = ""; }, 180);
+      } catch (_) {
+        document.getElementById("scanStatus").textContent = "Görselde barkod bulunamadı.";
+      } finally {
+        URL.revokeObjectURL(url);
+        event.target.value = "";
+      }
+    }
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.add("open"));
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
+
+    settingsModal.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(btn.dataset.themeChoice);
+        settingsModal.classList.remove("open");
+      });
+    });
+
+    (async () => {
+      let savedTheme = "navy";
+      try { savedTheme = localStorage.getItem("malzemebul_theme") || "navy"; } catch (_) {}
+      applyTheme(savedTheme);
+      try {
+        items = await loadFromDB();
+        updateCountBadge();
+        if (items.length) {
+          document.getElementById("dbStatus").textContent = `Önbellekten yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt.`;
+          document.getElementById("resultsStatus").textContent = `Toplam ${items.length.toLocaleString("tr-TR")} kayıt hazır.`;
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
