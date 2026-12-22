@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MalzemeBul</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
     :root {
       --bg-1: #061326;
@@ -15,6 +17,7 @@
       --accent: #22d3ee;
       --accent-2: #0ea5e9;
       --laser: #ef4444;
+      --result-bg: rgba(4, 15, 30, 0.65);
     }
 
     body[data-theme="emerald"] {
@@ -24,6 +27,7 @@
       --border: rgba(94, 234, 212, 0.24);
       --accent: #2dd4bf;
       --accent-2: #10b981;
+      --result-bg: rgba(5, 26, 23, 0.68);
     }
 
     body[data-theme="slate"] {
@@ -33,6 +37,7 @@
       --border: rgba(148, 163, 184, 0.26);
       --accent: #38bdf8;
       --accent-2: #64748b;
+      --result-bg: rgba(15, 23, 42, 0.72);
     }
 
     body[data-theme="indigo"] {
@@ -42,6 +47,7 @@
       --border: rgba(165, 180, 252, 0.25);
       --accent: #818cf8;
       --accent-2: #4f46e5;
+      --result-bg: rgba(11, 16, 43, 0.72);
     }
 
     body[data-theme="graphite"] {
@@ -51,6 +57,7 @@
       --border: rgba(226, 232, 240, 0.18);
       --accent: #f59e0b;
       --accent-2: #d97706;
+      --result-bg: rgba(9, 11, 16, 0.75);
     }
 
     * { box-sizing: border-box; }
@@ -76,23 +83,63 @@
     }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
+      letter-spacing: 0.2px;
     }
 
-    .actions { display: flex; gap: 8px; }
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-    button {
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .row:first-child { margin-top: 0; }
+
+    input[type="text"], input[type="file"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--result-bg);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    button, .btn {
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.08);
       color: var(--text);
-      padding: 9px 13px;
+      padding: 10px 14px;
       border-radius: 10px;
       cursor: pointer;
       font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     button.primary {
@@ -101,45 +148,16 @@
       border: none;
     }
 
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    .search-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    input[type="text"], input[type="file"] {
-      flex: 1;
-      min-width: 180px;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(4, 15, 30, 0.65);
-      color: var(--text);
+    .status {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 8px;
     }
 
     .scanner-box {
       position: relative;
       display: none;
-      margin-top: 12px;
+      margin-top: 10px;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -148,7 +166,12 @@
 
     .scanner-box.active { display: block; }
 
-    video { width: 100%; max-height: 290px; object-fit: cover; display: block; }
+    video {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+    }
 
     .laser {
       position: absolute;
@@ -158,6 +181,7 @@
       background: var(--laser);
       box-shadow: 0 0 12px var(--laser);
       animation: scanMove 2s linear infinite;
+      pointer-events: none;
     }
 
     @keyframes scanMove {
@@ -175,9 +199,22 @@
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.85rem;
+      font-weight: 600;
     }
 
-    .result-meta { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+    .result {
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      margin-top: 8px;
+      background: var(--result-bg);
+      border-radius: 8px;
+    }
+
+    .meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
 
     footer {
       text-align: center;
@@ -198,25 +235,41 @@
       width: 92%;
     }
 
-    .theme-list { display: grid; gap: 8px; margin: 12px 0; }
+    .theme-list {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+    }
   </style>
 </head>
 <body data-theme="navy">
   <header>
-    <div class="brand">
-      <span>MalzemeBul</span>
-    </div>
-    <div class="actions">
-      <button id="openSettingsBtn" type="button">Temalar</button>
-    </div>
+    <div class="brand">MalzemeBul</div>
+    <button id="openSettingsBtn" type="button">Temalar</button>
   </header>
 
   <main>
     <section class="card">
-      <div class="search-row">
-        <input id="barcodeInput" type="text" placeholder="Barkod veya malzeme kodu..." autocomplete="off" />
-        <button id="scanBtn" class="primary" type="button">Kamera</button>
-        <button id="clearBtn" type="button">Temizle</button>
+      <div class="row">
+        <input id="excelInput" type="file" accept=".xlsx,.xls,.csv" />
+        <button id="clearCacheBtn" type="button" onclick="clearCache()">Önbelleği Temizle</button>
+      </div>
+      <div id="dbStatus" class="status">VERİ.xlsx henüz yüklenmedi.</div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <input id="queryInput" type="text" placeholder="Malzeme no, açıklama veya barkod (EAN/UPC)..." autocomplete="off" oninput="search()" />
+        <button class="primary" type="button" onclick="search()">Ara</button>
+        <button type="button" onclick="clearSearch()">Temizle</button>
+      </div>
+
+      <div class="row">
+        <button id="scanBtn" class="primary" type="button" onclick="toggleCamera()">Kamera ile Tara</button>
+        <label class="btn">
+          Galeriden Tara
+          <input id="imgInput" type="file" accept="image/*" style="display:none" onchange="scanImage(event)" />
+        </label>
       </div>
 
       <div id="scannerBox" class="scanner-box">
@@ -224,18 +277,13 @@
         <div class="laser"></div>
         <div id="countdownBadge" class="countdown-badge">10s</div>
       </div>
-    </section>
 
-    <section id="resultCard" class="card">
-      <div id="resultTitle">Hazır</div>
-      <div id="resultDetail" class="result-meta">Barkod okutun veya kod girerek arayın.</div>
+      <div id="scanStatus" class="status"></div>
     </section>
 
     <section class="card">
-      <div class="search-row">
-        <input id="excelInput" type="file" accept=".xlsx,.xls,.csv" />
-        <span id="dbStatus" class="result-meta">IndexedDB hazır</span>
-      </div>
+      <div id="resultsStatus" class="status">Sonuçlar burada görünür.</div>
+      <div id="results"></div>
     </section>
   </main>
 
@@ -255,132 +303,234 @@
 
   <script>
     const DB_NAME = "MalzemeBulDB";
-    const STORE_NAME = "materials";
-    let db = null;
-    let stream = null;
+    const STORE = "items";
+    let items = [];
+    let codeReader = null;
+    let scanning = false;
     let countdownTimer = null;
-    let scanLoopId = null;
     let remainingSec = 10;
 
-    const barcodeInput = document.getElementById("barcodeInput");
-    const clearBtn = document.getElementById("clearBtn");
-    const scanBtn = document.getElementById("scanBtn");
-    const scannerBox = document.getElementById("scannerBox");
-    const video = document.getElementById("video");
-    const countdownBadge = document.getElementById("countdownBadge");
-    const resultTitle = document.getElementById("resultTitle");
-    const resultDetail = document.getElementById("resultDetail");
-    const dbStatus = document.getElementById("dbStatus");
     const settingsDialog = document.getElementById("settingsDialog");
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const d = e.target.result;
-          if (!d.objectStoreNames.contains(STORE_NAME)) {
-            d.createObjectStore(STORE_NAME, { keyPath: "code" });
-          }
-        };
-        req.onsuccess = () => { db = req.result; resolve(db); };
-        req.onerror = () => reject(req.error);
-      });
-    }
+    const scannerBox = document.getElementById("scannerBox");
+    const countdownBadge = document.getElementById("countdownBadge");
+    const scanBtn = document.getElementById("scanBtn");
 
     function applyTheme(theme) {
       document.body.dataset.theme = theme;
       localStorage.setItem("malzemebul_theme", theme);
     }
 
-    function stopCamera() {
-      clearInterval(countdownTimer);
-      cancelAnimationFrame(scanLoopId);
-      countdownTimer = null;
-      if (stream) {
-        stream.getTracks().forEach((t) => t.stop());
-        stream = null;
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) {
+            db.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToDB(rows) {
+      const db = await openDB();
+      const tx = db.transaction(STORE, "readwrite");
+      const store = tx.objectStore(STORE);
+      store.clear();
+      const chunkSize = 2000;
+      for (let i = 0; i < rows.length; i += chunkSize) {
+        const chunk = rows.slice(i, i + chunkSize);
+        chunk.forEach(r => store.add(r));
       }
-      scannerBox.classList.remove("active");
-      scanBtn.textContent = "Kamera";
+      return new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadFromDB() {
+      const db = await openDB();
+      const tx = db.transaction(STORE, "readonly");
+      const store = tx.objectStore(STORE);
+      return new Promise((resolve, reject) => {
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function clearCache() {
+      const db = await openDB();
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).clear();
+      items = [];
+      document.getElementById("dbStatus").textContent = "Önbellek temizlendi.";
+      document.getElementById("results").innerHTML = "";
+      document.getElementById("resultsStatus").textContent = "Sonuçlar burada görünür.";
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("queryInput");
+      input.value = "";
+      document.getElementById("results").innerHTML = "";
+      document.getElementById("resultsStatus").textContent = items.length
+        ? `Toplam ${items.length.toLocaleString("tr-TR")} kayıt hazır.`
+        : "Arama için metin girin veya barkod tarayın.";
+      input.focus();
+    }
+
+    document.getElementById("excelInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById("dbStatus").textContent = "Excel okunuyor, lütfen bekleyin...";
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array", raw: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" });
+
+      const parsed = [];
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const matNo = String(r[0] ?? "").trim();
+        const desc = String(r[1] ?? "").trim();
+        const ean = String(r[2] ?? "").trim();
+        if (i === 0 && /malzeme|material|ean|barkod/i.test(matNo + " " + ean)) continue;
+        if (!matNo && !desc && !ean) continue;
+        parsed.push({ matNo, desc, ean });
+      }
+
+      await saveToDB(parsed);
+      items = parsed;
+      document.getElementById("dbStatus").textContent = `Yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt (${file.name})`;
+      search();
+    });
+
+    function search() {
+      const input = document.getElementById("queryInput");
+      const q = input.value.trim().toLowerCase();
+      const box = document.getElementById("results");
+      const status = document.getElementById("resultsStatus");
+      if (!q) {
+        box.innerHTML = "";
+        status.textContent = items.length ? `Toplam ${items.length.toLocaleString("tr-TR")} kayıt hazır.` : "Arama için metin girin veya barkod tarayın.";
+        return;
+      }
+      const matches = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (
+          it.ean.toLowerCase().includes(q) ||
+          it.matNo.toLowerCase().includes(q) ||
+          it.desc.toLowerCase().includes(q)
+        ) {
+          matches.push(it);
+          if (matches.length >= 100) break;
+        }
+      }
+      status.textContent = matches.length === 100 ? "İlk 100 eşleşme gösteriliyor." : `${matches.length} eşleşme bulundu.`;
+      box.innerHTML = matches.map(m => `
+        <div class="result">
+          <div><strong>${escapeHtml(m.desc || "Açıklama yok")}</strong></div>
+          <div class="meta">Malzeme No: <strong>${escapeHtml(m.matNo)}</strong> | EAN/UPC: <strong>${escapeHtml(m.ean)}</strong></div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function toggleCamera() {
+      if (scanning) stopCamera();
+      else startCamera();
     }
 
     async function startCamera() {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        resultTitle.textContent = "Kamera desteklenmiyor";
+      if (!window.ZXing) {
+        document.getElementById("scanStatus").textContent = "Barkod kütüphanesi yüklenemedi (internet gerekebilir).";
         return;
       }
       stopCamera();
+      codeReader = new ZXing.BrowserMultiFormatReader();
+      const video = document.getElementById("video");
+      scannerBox.classList.add("active");
+      scanning = true;
+      scanBtn.textContent = "Kamerayı Kapat";
       remainingSec = 10;
       countdownBadge.textContent = `${remainingSec}s`;
-      scannerBox.classList.add("active");
-      scanBtn.textContent = "Kapat";
-
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" }
-      });
-      video.srcObject = stream;
-      await video.play();
+      document.getElementById("scanStatus").textContent = "Kamera açılıyor...";
 
       countdownTimer = setInterval(() => {
         remainingSec -= 1;
         countdownBadge.textContent = `${Math.max(remainingSec, 0)}s`;
         if (remainingSec <= 0) {
           stopCamera();
+          document.getElementById("scanStatus").textContent = "10 saniye doldu, kamera kapatıldı.";
         }
       }, 1000);
 
-      // Mevcut ZXing okuyucun varsa bu döngüye bağlayıp okunduğunda handleScannedCode(code) çağır
-    }
-
-    async function handleScannedCode(code) {
-      const clean = (code || "").trim();
-      if (!clean) return;
-      stopCamera();
-      barcodeInput.value = clean;
-      await searchCode(clean);
-    }
-
-    async function searchCode(code) {
-      if (!db) await openDB();
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.get(code.trim());
-      req.onsuccess = () => {
-        const item = req.result;
-        if (item) {
-          resultTitle.textContent = `${item.code} — ${item.name || "Kayıt"}`;
-          resultDetail.textContent = item.extra || "IndexedDB kaydı bulundu.";
-        } else {
-          resultTitle.textContent = `Kayıt bulunamadı: ${code}`;
-          resultDetail.textContent = "Excel dosyasını yükleyip tekrar deneyin.";
-        }
-      };
-    }
-
-    clearBtn.addEventListener("click", () => {
-      barcodeInput.value = "";
-      resultTitle.textContent = "Hazır";
-      resultDetail.textContent = "Barkod okutun veya kod girerek arayın.";
-      barcodeInput.focus();
-    });
-
-    barcodeInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        const val = barcodeInput.value.trim();
-        if (val) {
-          searchCode(val);
-          setTimeout(() => { barcodeInput.value = ""; }, 150);
-        }
-      }
-    });
-
-    scanBtn.addEventListener("click", () => {
-      if (scannerBox.classList.contains("active")) stopCamera();
-      else startCamera().catch(() => {
+      try {
+        await codeReader.decodeFromConstraints(
+          { video: { facingMode: { ideal: "environment" } } },
+          video,
+          (result) => {
+            if (!scanning) return;
+            if (result) {
+              const code = String(result.getText()).trim();
+              const input = document.getElementById("queryInput");
+              input.value = code;
+              document.getElementById("scanStatus").textContent = `Okunan barkod: ${code}`;
+              stopCamera();
+              search();
+              setTimeout(() => { input.value = ""; }, 180);
+            }
+          }
+        );
+      } catch (e) {
         stopCamera();
-        resultTitle.textContent = "Kamera açılamadı";
-      });
-    });
+        document.getElementById("scanStatus").textContent = "Kamera açılamadı: " + e.message;
+      }
+    }
+
+    function stopCamera() {
+      scanning = false;
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      if (codeReader) {
+        try { codeReader.reset(); } catch (_) {}
+        codeReader = null;
+      }
+      const video = document.getElementById("video");
+      if (video.srcObject) {
+        try { video.srcObject.getTracks().forEach(t => t.stop()); } catch (_) {}
+        video.srcObject = null;
+      }
+      scannerBox.classList.remove("active");
+      scanBtn.textContent = "Kamera ile Tara";
+    }
+
+    async function scanImage(event) {
+      const file = event.target.files[0];
+      if (!file || !window.ZXing) return;
+      const reader = new ZXing.BrowserMultiFormatReader();
+      const url = URL.createObjectURL(file);
+      try {
+        const res = await reader.decodeFromImageUrl(url);
+        const code = String(res.getText()).trim();
+        const input = document.getElementById("queryInput");
+        input.value = code;
+        document.getElementById("scanStatus").textContent = `Görselden okunan barkod: ${code}`;
+        search();
+        setTimeout(() => { input.value = ""; }, 180);
+      } catch (_) {
+        document.getElementById("scanStatus").textContent = "Görselde barkod bulunamadı.";
+      } finally {
+        URL.revokeObjectURL(url);
+        event.target.value = "";
+      }
+    }
 
     document.getElementById("openSettingsBtn").addEventListener("click", () => settingsDialog.showModal());
     document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsDialog.close());
@@ -393,8 +543,12 @@
 
     (async () => {
       applyTheme(localStorage.getItem("malzemebul_theme") || "navy");
-      await openDB();
-      dbStatus.textContent = "IndexedDB bağlı";
+      try {
+        items = await loadFromDB();
+        if (items.length) {
+          document.getElementById("dbStatus").textContent = `Önbellekten yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt.`;
+        }
+      } catch (_) {}
     })();
   </script>
 </body>
