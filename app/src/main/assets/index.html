@@ -263,16 +263,21 @@
 
     .action-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-top: 12px;
     }
 
-    .action-btn {
+    .action-grid .action-btn {
+      width: 100%;
       border-radius: 16px;
       padding: 15px 8px;
       color: #fff;
+      display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       gap: 8px;
       font-size: 14px;
       font-weight: 700;
@@ -280,10 +285,17 @@
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
-    .action-btn svg {
+    .action-grid .action-btn span {
+      display: block;
+      width: 100%;
+      text-align: center;
+    }
+
+    .action-grid .action-btn svg {
       width: 28px;
       height: 28px;
       display: block;
+      flex-shrink: 0;
     }
 
     .btn-cam {
@@ -603,7 +615,7 @@
     </section>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.6</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.7</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -697,6 +709,16 @@
       }
     }
 
+    function normalizeSpokenQuery(raw) {
+      const trimmed = String(raw || "").trim();
+      if (!trimmed) return "";
+      const compact = trimmed.replace(/\s+/g, "");
+      if (/^[0-9\-]+$/.test(compact)) {
+        return compact.replace(/-/g, "");
+      }
+      return trimmed;
+    }
+
     function toggleVoiceSearch() {
       if (window.AndroidBridge && typeof window.AndroidBridge.requestAudioPermission === "function") {
         try { window.AndroidBridge.requestAudioPermission(); } catch (_) {}
@@ -719,7 +741,8 @@
         document.getElementById("scanStatus").textContent = "Dinleniyor...";
       };
       recognition.onresult = (event) => {
-        const spoken = String(event.results[0][0].transcript || "").trim();
+        const rawSpoken = String(event.results[0][0].transcript || "").trim();
+        const spoken = normalizeSpokenQuery(rawSpoken);
         const input = document.getElementById("queryInput");
         input.value = spoken;
         document.getElementById("scanStatus").textContent = `Sesli arama: ${spoken}`;
@@ -921,8 +944,7 @@
     }
 
     function createFastReader() {
-      const reader = new ZXing.BrowserMultiFormatReader(null, 120);
-      return reader;
+      return new ZXing.BrowserMultiFormatReader(null, 120);
     }
 
     function handleCameraCode(rawCode, sourceLabel) {
@@ -992,7 +1014,7 @@
       setCameraButtonContent(true);
 
       remainingSec = CAMERA_TIMEOUT_SEC;
-      timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (${remainingSec}...)`;
+      timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (15...)`.replace("15...", `${remainingSec}...`);
       timerPill.classList.add("active");
       document.getElementById("scanStatus").textContent = "Kamera açılıyor...";
 
