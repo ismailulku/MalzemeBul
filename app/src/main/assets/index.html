@@ -33,15 +33,15 @@
     }
 
     body[data-theme="crimson"] {
-      --bg-1: #2a1423;
-      --bg-2: #5c2d4b;
-      --glow: rgba(249, 168, 212, 0.24);
-      --card: rgba(74, 37, 61, 0.84);
-      --border: rgba(251, 207, 232, 0.34);
-      --text: #fff7fb;
-      --muted: #f5cfe3;
-      --accent: #f9a8d4;
-      --surface: rgba(46, 21, 37, 0.84);
+      --bg-1: #4b243a;
+      --bg-2: #98577b;
+      --glow: rgba(251, 207, 232, 0.32);
+      --card: rgba(124, 68, 99, 0.76);
+      --border: rgba(252, 231, 243, 0.48);
+      --text: #fff9fc;
+      --muted: #fce7f3;
+      --accent: #fbcfe8;
+      --surface: rgba(84, 42, 66, 0.78);
     }
 
     * { box-sizing: border-box; }
@@ -68,7 +68,7 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .card {
@@ -77,9 +77,9 @@
       border-radius: 22px;
       padding: 15px;
       box-shadow:
-        0 18px 36px rgba(0, 0, 0, 0.36),
-        0 0 0 1px rgba(255, 255, 255, 0.04),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        0 18px 36px rgba(0, 0, 0, 0.34),
+        0 0 0 1px rgba(255, 255, 255, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
     .header-card {
@@ -213,12 +213,15 @@
     .action-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 11px;
-      margin-top: 2px;
+      gap: 12px;
+      padding: 2px 0;
+      background: transparent;
+      border: none;
     }
 
     .action-grid .action-btn {
       width: 100%;
+      min-height: 88px;
       border-radius: 18px;
       padding: 16px 8px;
       color: #fff;
@@ -232,16 +235,16 @@
       font-weight: 700;
       letter-spacing: 0.2px;
       box-shadow:
-        0 14px 28px rgba(0, 0, 0, 0.36),
-        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        0 14px 28px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     .action-grid .action-btn span { display: block; width: 100%; text-align: center; }
     .action-grid .action-btn svg { width: 34px; height: 34px; display: block; flex-shrink: 0; }
 
-    .btn-cam { background: linear-gradient(135deg, #16a37a, #0f5c4e); border: 1.5px solid rgba(110, 231, 183, 0.62); }
-    .btn-gal { background: linear-gradient(135deg, #1f536e, #162e46); border: 1.5px solid rgba(125, 211, 252, 0.52); }
-    .btn-clr { background: linear-gradient(135deg, #c25938, #7c3522); border: 1.5px solid rgba(253, 186, 116, 0.58); }
+    .btn-cam { background: linear-gradient(135deg, #16a37a, #0f5c4e); border: 1.5px solid rgba(110, 231, 183, 0.65); }
+    .btn-gal { background: linear-gradient(135deg, #1f536e, #162e46); border: 1.5px solid rgba(125, 211, 252, 0.55); }
+    .btn-clr { background: linear-gradient(135deg, #c25938, #7c3522); border: 1.5px solid rgba(253, 186, 116, 0.6); }
 
     .timer-pill {
       display: none;
@@ -484,7 +487,7 @@
     </section>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.1</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.2</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -804,4 +807,107 @@
       const cleaned = String(rawCode || "").trim();
       if (!cleaned) return null;
       const found = findMatchingItemFromRawText(cleaned);
-      if (found
+      if (found) return { code: found.item.ean || found.item.matNo, matched: true };
+      if (/^\d+$/.test(cleaned)) {
+        if (cleaned.length < 8) return null;
+        if (cleaned.length === 13 && cleaned.startsWith("0") && hasValidGtinCheckDigit(cleaned.slice(1))) {
+          return { code: cleaned.slice(1), matched: false };
+        }
+        if (/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/.test(cleaned) && !hasValidGtinCheckDigit(cleaned)) return null;
+      }
+      return { code: cleaned, matched: false };
+    }
+
+    function handleCameraCode(rawCode, sourceLabel) {
+      if (!scanning || !rawCode) return;
+      const checked = sanitizeBarcodeReading(rawCode);
+      if (!checked) return;
+      document.getElementById("queryInput").value = checked.code;
+      document.getElementById("scanStatus").textContent = (checked.matched ? "Eşleşen barkod (" : "Okunan barkod (") + sourceLabel + "): " + checked.code;
+      stopCamera();
+      search();
+    }
+
+    function startLandscapeAssist(video) {
+      clearInterval(landscapeTimer);
+      if (!landscapeCanvas) landscapeCanvas = document.createElement("canvas");
+      const assistReader = new ZXing.BrowserMultiFormatReader();
+      landscapeTimer = setInterval(async () => {
+        if (!scanning || landscapeBusy || !video.videoWidth || !video.videoHeight) return;
+        landscapeBusy = true;
+        try {
+          const vw = video.videoWidth, vh = video.videoHeight;
+          const scale = Math.min(1, 480 / Math.max(vw, vh));
+          const sw = Math.max(1, Math.floor(vw * scale)), sh = Math.max(1, Math.floor(vh * scale));
+          landscapeCanvas.width = sh; landscapeCanvas.height = sw;
+          const ctx = landscapeCanvas.getContext("2d");
+          ctx.save(); ctx.translate(sh / 2, sw / 2); ctx.rotate(Math.PI / 2); ctx.drawImage(video, -sw / 2, -sh / 2, sw, sh); ctx.restore();
+          const res = await assistReader.decodeFromImageUrl(landscapeCanvas.toDataURL("image/jpeg", 0.62));
+          if (res && res.getText()) handleCameraCode(res.getText(), "yatay");
+        } catch (_) {} finally { landscapeBusy = false; }
+      }, 3200);
+    }
+
+    async function startCamera() {
+      const statusEl = document.getElementById("scanStatus");
+      if (!window.ZXing || !ZXing.BrowserMultiFormatReader) {
+        statusEl.textContent = "Barkod kütüphanesi yüklenemedi (internet bağlantısı gerekli).";
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "Bu ekran kameraya erişim desteklemiyor.";
+        return;
+      }
+      stopCamera();
+      codeReader = createFastReader();
+      const video = document.getElementById("video");
+      scannerBox.classList.add("active");
+      scanning = true;
+      setCameraButtonContent(true);
+      remainingSec = CAMERA_TIMEOUT_SEC;
+      timerText.textContent = "Kamera " + remainingSec + " sn içinde kapanacak (" + remainingSec + "...)";
+      timerPill.classList.add("active");
+      statusEl.textContent = "Kamera açılıyor...";
+
+      countdownTimer = setInterval(() => {
+        remainingSec -= 1;
+        if (remainingSec <= 0) { stopCamera(); statusEl.textContent = CAMERA_TIMEOUT_SEC + " saniye doldu, kamera kapatıldı."; return; }
+        timerText.textContent = "Kamera " + remainingSec + " sn içinde kapanacak (" + remainingSec + "...)";
+      }, 1000);
+
+      try {
+        await codeReader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } } }, video, (result) => {
+          if (scanning && result) handleCameraCode(result.getText(), "kamera");
+        });
+        startLandscapeAssist(video);
+      } catch (e) {
+        stopCamera();
+        statusEl.textContent = "Kamera açılamadı: " + ((e && e.message) || "İzin veya WebView ayarı gerekli.");
+      }
+    }
+
+    function stopCamera() {
+      scanning = false; landscapeBusy = false;
+      clearInterval(countdownTimer); clearInterval(landscapeTimer);
+      countdownTimer = null; landscapeTimer = null;
+      timerPill.classList.remove("active");
+      if (codeReader) { try { codeReader.reset(); } catch (_) {} codeReader = null; }
+      const video = document.getElementById("video");
+      if (video.srcObject) { try { video.srcObject.getTracks().forEach(t => t.stop()); } catch (_) {} video.srcObject = null; }
+      scannerBox.classList.remove("active");
+      setCameraButtonContent(false);
+    }
+
+    function loadBitmap(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      });
+    }
+
+    function makeCanvas(img, angle, crop) {
+      const c = crop || { x: 0, y: 0, w: 1, h: 1 };
+      const sx = Math.floor(img.naturalWidth
