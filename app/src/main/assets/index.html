@@ -12,7 +12,7 @@
       --bg-2: #0c3547;
       --glow: rgba(34, 211, 238, 0.2);
       --card: rgba(10, 38, 52, 0.84);
-      --border: rgba(103, 232, 249, 0.28);
+      --border: rgba(148, 210, 226, 0.26);
       --text: #eef9ff;
       --muted: #9ec7d8;
       --accent: #22d3ee;
@@ -25,7 +25,7 @@
       --bg-2: #281d66;
       --glow: rgba(129, 140, 248, 0.24);
       --card: rgba(24, 20, 66, 0.88);
-      --border: rgba(165, 180, 252, 0.32);
+      --border: rgba(165, 180, 252, 0.3);
       --text: #eef2ff;
       --muted: #b6c0f7;
       --accent: #818cf8;
@@ -33,15 +33,15 @@
     }
 
     body[data-theme="crimson"] {
-      --bg-1: #2b0b1c;
-      --bg-2: #6b1d47;
-      --glow: rgba(244, 114, 182, 0.28);
-      --card: rgba(66, 18, 45, 0.88);
-      --border: rgba(249, 168, 212, 0.38);
-      --text: #fff5fa;
-      --muted: #f9c6df;
-      --accent: #f472b6;
-      --surface: rgba(36, 9, 24, 0.88);
+      --bg-1: #2a1423;
+      --bg-2: #5c2d4b;
+      --glow: rgba(249, 168, 212, 0.24);
+      --card: rgba(74, 37, 61, 0.84);
+      --border: rgba(251, 207, 232, 0.34);
+      --text: #fff7fb;
+      --muted: #f5cfe3;
+      --accent: #f9a8d4;
+      --surface: rgba(46, 21, 37, 0.84);
     }
 
     * { box-sizing: border-box; }
@@ -53,8 +53,8 @@
       color: var(--text);
       background:
         radial-gradient(circle at 18% 8%, var(--glow), transparent 45%),
-        radial-gradient(circle at 85% 22%, rgba(14, 165, 233, 0.14), transparent 42%),
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 28px),
+        radial-gradient(circle at 85% 22%, rgba(14, 165, 233, 0.12), transparent 42%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 28px),
         linear-gradient(160deg, var(--bg-2), var(--bg-1) 68%);
       display: flex;
       flex-direction: column;
@@ -76,7 +76,10 @@
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 15px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255,255,255,0.09);
+      box-shadow:
+        0 18px 36px rgba(0, 0, 0, 0.36),
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
     .header-card {
@@ -103,6 +106,7 @@
       font-size: 15px;
       border-radius: 14px;
       background: rgba(15, 45, 58, 0.85);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
     }
 
     .gear-icon { display: inline-block; font-size: 1.28em; line-height: 1; }
@@ -130,6 +134,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding-right: 6px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
     input[type="text"] {
@@ -205,12 +210,17 @@
       gap: 6px;
     }
 
-    .action-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+      margin-top: 2px;
+    }
 
     .action-grid .action-btn {
       width: 100%;
-      border-radius: 16px;
-      padding: 14px 8px;
+      border-radius: 18px;
+      padding: 16px 8px;
       color: #fff;
       display: flex;
       flex-direction: column;
@@ -218,24 +228,25 @@
       justify-content: center;
       text-align: center;
       gap: 8px;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 700;
       letter-spacing: 0.2px;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
 
     .action-grid .action-btn span { display: block; width: 100%; text-align: center; }
     .action-grid .action-btn svg { width: 34px; height: 34px; display: block; flex-shrink: 0; }
 
-    .btn-cam { background: linear-gradient(135deg, #16a37a, #0f5c4e); border: 1.5px solid rgba(110, 231, 183, 0.55); }
-    .btn-gal { background: linear-gradient(135deg, #1f536e, #162e46); border: 1.5px solid rgba(125, 211, 252, 0.45); }
-    .btn-clr { background: linear-gradient(135deg, #c25938, #7c3522); border: 1.5px solid rgba(253, 186, 116, 0.5); }
+    .btn-cam { background: linear-gradient(135deg, #16a37a, #0f5c4e); border: 1.5px solid rgba(110, 231, 183, 0.62); }
+    .btn-gal { background: linear-gradient(135deg, #1f536e, #162e46); border: 1.5px solid rgba(125, 211, 252, 0.52); }
+    .btn-clr { background: linear-gradient(135deg, #c25938, #7c3522); border: 1.5px solid rgba(253, 186, 116, 0.58); }
 
     .timer-pill {
       display: none;
       align-items: center;
       justify-content: center;
-      margin-top: 10px;
       padding: 8px 14px;
       border-radius: 999px;
       background: rgba(245, 158, 11, 0.18);
@@ -250,11 +261,11 @@
     .scanner-box {
       position: relative;
       display: none;
-      margin-top: 10px;
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: #000;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42);
     }
 
     .scanner-box.active { display: block; }
@@ -277,7 +288,7 @@
       100% { top: 15%; }
     }
 
-    .status { color: var(--muted); font-size: 0.9rem; margin-top: 8px; text-align: center; word-break: break-word; }
+    .status { color: var(--muted); font-size: 0.9rem; margin-top: 4px; text-align: center; word-break: break-word; }
 
     .modal-backdrop {
       display: none;
@@ -436,35 +447,35 @@
         </div>
         <button type="button" onclick="search()">🔍 Ara</button>
       </div>
-
-      <div class="action-grid">
-        <button id="scanBtn" class="action-btn btn-cam" type="button" onclick="toggleCamera()">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M9 4l-1.6 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.4L15 4H9zm3 4.5A4.5 4.5 0 1 1 7.5 13 4.5 4.5 0 0 1 12 8.5zm0 2.3A2.2 2.2 0 1 0 14.2 13 2.2 2.2 0 0 0 12 10.8z"/>
-          </svg>
-          <span>Kamera</span>
-        </button>
-
-        <label class="action-btn btn-gal">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3.5 3.5A1.75 1.75 0 1 0 10.25 9.25 1.75 1.75 0 0 0 8.5 7.5zM6 17h12l-3.7-4.8-2.8 3.5-1.9-2.2L6 17z"/>
-          </svg>
-          <span>Galeri</span>
-          <input id="imgInput" type="file" accept="image/*" style="display:none" onchange="scanImage(event)" />
-        </label>
-
-        <button class="action-btn btn-clr" type="button" onclick="clearSearch()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/><path d="M21 21v-5h-5"/>
-          </svg>
-          <span>Temizle</span>
-        </button>
-      </div>
-
-      <div id="timerPill" class="timer-pill"><span id="timerText">Kamera 15 sn içinde kapanacak (15...)</span></div>
-      <div id="scannerBox" class="scanner-box"><video id="video" playsinline muted></video><div class="laser"></div></div>
-      <div id="scanStatus" class="status"></div>
     </section>
+
+    <div class="action-grid">
+      <button id="scanBtn" class="action-btn btn-cam" type="button" onclick="toggleCamera()">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M9 4l-1.6 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.4L15 4H9zm3 4.5A4.5 4.5 0 1 1 7.5 13 4.5 4.5 0 0 1 12 8.5zm0 2.3A2.2 2.2 0 1 0 14.2 13 2.2 2.2 0 0 0 12 10.8z"/>
+        </svg>
+        <span>Kamera</span>
+      </button>
+
+      <label class="action-btn btn-gal">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3.5 3.5A1.75 1.75 0 1 0 10.25 9.25 1.75 1.75 0 0 0 8.5 7.5zM6 17h12l-3.7-4.8-2.8 3.5-1.9-2.2L6 17z"/>
+        </svg>
+        <span>Galeri</span>
+        <input id="imgInput" type="file" accept="image/*" style="display:none" onchange="scanImage(event)" />
+      </label>
+
+      <button class="action-btn btn-clr" type="button" onclick="clearSearch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/><path d="M21 21v-5h-5"/>
+        </svg>
+        <span>Temizle</span>
+      </button>
+    </div>
+
+    <div id="timerPill" class="timer-pill"><span id="timerText">Kamera 15 sn içinde kapanacak (15...)</span></div>
+    <div id="scannerBox" class="scanner-box"><video id="video" playsinline muted></video><div class="laser"></div></div>
+    <div id="scanStatus" class="status"></div>
 
     <section class="card">
       <div id="resultsStatus" class="status">Sonuçlar burada görünür.</div>
@@ -473,7 +484,7 @@
     </section>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.0</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.1</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -484,7 +495,7 @@
         <div class="theme-list">
           <button class="theme-btn" type="button" data-theme-choice="navy">Navy Teal</button>
           <button class="theme-btn" type="button" data-theme-choice="indigo">Royal Indigo</button>
-          <button class="theme-btn" type="button" data-theme-choice="crimson">Crimson Rose</button>
+          <button class="theme-btn" type="button" data-theme-choice="crimson">Pudra Pembe</button>
         </div>
       </div>
 
@@ -793,184 +804,4 @@
       const cleaned = String(rawCode || "").trim();
       if (!cleaned) return null;
       const found = findMatchingItemFromRawText(cleaned);
-      if (found) return { code: found.item.ean || found.item.matNo, matched: true };
-      if (/^\d+$/.test(cleaned)) {
-        if (cleaned.length < 8) return null;
-        if (cleaned.length === 13 && cleaned.startsWith("0") && hasValidGtinCheckDigit(cleaned.slice(1))) {
-          return { code: cleaned.slice(1), matched: false };
-        }
-        if (/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/.test(cleaned) && !hasValidGtinCheckDigit(cleaned)) return null;
-      }
-      return { code: cleaned, matched: false };
-    }
-
-    function handleCameraCode(rawCode, sourceLabel) {
-      if (!scanning || !rawCode) return;
-      const checked = sanitizeBarcodeReading(rawCode);
-      if (!checked) return;
-      document.getElementById("queryInput").value = checked.code;
-      document.getElementById("scanStatus").textContent = (checked.matched ? "Eşleşen barkod (" : "Okunan barkod (") + sourceLabel + "): " + checked.code;
-      stopCamera();
-      search();
-    }
-
-    function startLandscapeAssist(video) {
-      clearInterval(landscapeTimer);
-      if (!landscapeCanvas) landscapeCanvas = document.createElement("canvas");
-      const assistReader = new ZXing.BrowserMultiFormatReader();
-      landscapeTimer = setInterval(async () => {
-        if (!scanning || landscapeBusy || !video.videoWidth || !video.videoHeight) return;
-        landscapeBusy = true;
-        try {
-          const vw = video.videoWidth, vh = video.videoHeight;
-          const scale = Math.min(1, 480 / Math.max(vw, vh));
-          const sw = Math.max(1, Math.floor(vw * scale)), sh = Math.max(1, Math.floor(vh * scale));
-          landscapeCanvas.width = sh; landscapeCanvas.height = sw;
-          const ctx = landscapeCanvas.getContext("2d");
-          ctx.save(); ctx.translate(sh / 2, sw / 2); ctx.rotate(Math.PI / 2); ctx.drawImage(video, -sw / 2, -sh / 2, sw, sh); ctx.restore();
-          const res = await assistReader.decodeFromImageUrl(landscapeCanvas.toDataURL("image/jpeg", 0.62));
-          if (res && res.getText()) handleCameraCode(res.getText(), "yatay");
-        } catch (_) {} finally { landscapeBusy = false; }
-      }, 3200);
-    }
-
-    async function startCamera() {
-      const statusEl = document.getElementById("scanStatus");
-      if (!window.ZXing || !ZXing.BrowserMultiFormatReader) {
-        statusEl.textContent = "Barkod kütüphanesi yüklenemedi (internet bağlantısı gerekli).";
-        return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusEl.textContent = "Bu ekran kameraya erişim desteklemiyor.";
-        return;
-      }
-      stopCamera();
-      codeReader = createFastReader();
-      const video = document.getElementById("video");
-      scannerBox.classList.add("active");
-      scanning = true;
-      setCameraButtonContent(true);
-      remainingSec = CAMERA_TIMEOUT_SEC;
-      timerText.textContent = "Kamera " + remainingSec + " sn içinde kapanacak (" + remainingSec + "...)";
-      timerPill.classList.add("active");
-      statusEl.textContent = "Kamera açılıyor...";
-
-      countdownTimer = setInterval(() => {
-        remainingSec -= 1;
-        if (remainingSec <= 0) { stopCamera(); statusEl.textContent = CAMERA_TIMEOUT_SEC + " saniye doldu, kamera kapatıldı."; return; }
-        timerText.textContent = "Kamera " + remainingSec + " sn içinde kapanacak (" + remainingSec + "...)";
-      }, 1000);
-
-      try {
-        await codeReader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } } }, video, (result) => {
-          if (scanning && result) handleCameraCode(result.getText(), "kamera");
-        });
-        startLandscapeAssist(video);
-      } catch (e) {
-        stopCamera();
-        statusEl.textContent = "Kamera açılamadı: " + ((e && e.message) || "İzin veya WebView ayarı gerekli.");
-      }
-    }
-
-    function stopCamera() {
-      scanning = false; landscapeBusy = false;
-      clearInterval(countdownTimer); clearInterval(landscapeTimer);
-      countdownTimer = null; landscapeTimer = null;
-      timerPill.classList.remove("active");
-      if (codeReader) { try { codeReader.reset(); } catch (_) {} codeReader = null; }
-      const video = document.getElementById("video");
-      if (video.srcObject) { try { video.srcObject.getTracks().forEach(t => t.stop()); } catch (_) {} video.srcObject = null; }
-      scannerBox.classList.remove("active");
-      setCameraButtonContent(false);
-    }
-
-    function loadBitmap(file) {
-      return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
-        img.src = url;
-      });
-    }
-
-    function makeCanvas(img, angle, crop) {
-      const c = crop || { x: 0, y: 0, w: 1, h: 1 };
-      const sx = Math.floor(img.naturalWidth * c.x), sy = Math.floor(img.naturalHeight * c.y);
-      const sw = Math.max(1, Math.floor(img.naturalWidth * c.w)), sh = Math.max(1, Math.floor(img.naturalHeight * c.h));
-      const canvas = document.createElement("canvas");
-      const swap = angle === 90 || angle === 270;
-      canvas.width = swap ? sh : sw; canvas.height = swap ? sw : sh;
-      const ctx = canvas.getContext("2d");
-      ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate((angle * Math.PI) / 180);
-      ctx.drawImage(img, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
-      return canvas;
-    }
-
-    async function tryDecodeCanvas(reader, canvas) {
-      try {
-        const res = await reader.decodeFromImageUrl(canvas.toDataURL("image/jpeg", 0.92));
-        return String(res.getText() || "").trim() || null;
-      } catch (_) { return null; }
-    }
-
-    async function scanImage(event) {
-      const file = event.target.files[0];
-      if (!file || !window.ZXing) return;
-      document.getElementById("scanStatus").textContent = "Görsel döndürülerek ve kırpılarak taranıyor...";
-      const reader = new ZXing.BrowserMultiFormatReader();
-      const angles = [0, 90, 270, 180];
-      const crops = [{ x: 0, y: 0, w: 1, h: 1 }, { x: 0.05, y: 0.25, w: 0.9, h: 0.5 }, { x: 0, y: 0, w: 1, h: 0.55 }, { x: 0, y: 0.45, w: 1, h: 0.55 }];
-      try {
-        const img = await loadBitmap(file);
-        const candidates = [];
-        for (const angle of angles) {
-          for (const crop of crops) {
-            const code = await tryDecodeCanvas(reader, makeCanvas(img, angle, crop));
-            if (code && !candidates.includes(code)) {
-              candidates.push(code);
-              const found = findMatchingItemFromRawText(code);
-              if (found) {
-                document.getElementById("queryInput").value = found.item.ean || found.item.matNo;
-                document.getElementById("scanStatus").textContent = "Listede eşleşen barkod bulundu: " + document.getElementById("queryInput").value + " (" + angle + "°)";
-                search(); return;
-              }
-            }
-          }
-        }
-        if (candidates.length) {
-          const checked = sanitizeBarcodeReading(candidates[0]);
-          document.getElementById("queryInput").value = checked ? checked.code : candidates[0];
-          document.getElementById("scanStatus").textContent = "Okunan kod (listede tam eşleşme yok): " + document.getElementById("queryInput").value;
-          search();
-        } else {
-          document.getElementById("scanStatus").textContent = "Görselde (0°/90°/180°/270°) barkod bulunamadı.";
-        }
-      } catch (_) {
-        document.getElementById("scanStatus").textContent = "Görsel açılamadı.";
-      } finally { event.target.value = ""; }
-    }
-
-    document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
-    document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
-    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettingsModal(); });
-    settingsModal.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-      btn.addEventListener("click", () => { applyTheme(btn.dataset.themeChoice); closeSettingsModal(); });
-    });
-
-    (async () => {
-      let savedTheme = "navy";
-      try { savedTheme = localStorage.getItem("malzemebul_theme") || "navy"; } catch (_) {}
-      applyTheme(savedTheme);
-      try {
-        items = await loadFromDB();
-        updateCountBadge();
-        if (items.length) {
-          document.getElementById("dbStatus").textContent = "Önbellekten yüklendi: " + items.length.toLocaleString("tr-TR") + " kayıt.";
-          document.getElementById("resultsStatus").textContent = "Toplam " + items.length.toLocaleString("tr-TR") + " kayıt hazır.";
-        }
-      } catch (_) {}
-    })();
-  </script>
-</body>
-</html>
+      if (found
