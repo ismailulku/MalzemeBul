@@ -20,18 +20,6 @@
       --surface: rgba(4, 19, 29, 0.84);
     }
 
-    body[data-theme="emerald"] {
-      --bg-1: #031f16;
-      --bg-2: #0d4a36;
-      --glow: rgba(52, 211, 153, 0.22);
-      --card: rgba(7, 46, 33, 0.86);
-      --border: rgba(110, 231, 183, 0.3);
-      --text: #ecfdf5;
-      --muted: #9ce3c6;
-      --accent: #34d399;
-      --surface: rgba(3, 25, 18, 0.86);
-    }
-
     body[data-theme="indigo"] {
       --bg-1: #0c0a26;
       --bg-2: #281d66;
@@ -44,28 +32,16 @@
       --surface: rgba(12, 10, 38, 0.88);
     }
 
-    body[data-theme="graphite"] {
-      --bg-1: #0b0c10;
-      --bg-2: #27231a;
-      --glow: rgba(245, 158, 11, 0.22);
-      --card: rgba(24, 24, 29, 0.9);
-      --border: rgba(251, 191, 36, 0.3);
-      --text: #fefce8;
-      --muted: #d4c9a8;
-      --accent: #f59e0b;
-      --surface: rgba(12, 12, 16, 0.9);
-    }
-
     body[data-theme="crimson"] {
-      --bg-1: #1f0712;
-      --bg-2: #54132d;
-      --glow: rgba(244, 63, 94, 0.24);
-      --card: rgba(45, 12, 26, 0.88);
-      --border: rgba(251, 113, 133, 0.32);
-      --text: #fff1f2;
-      --muted: #f2b6c2;
-      --accent: #fb7185;
-      --surface: rgba(24, 6, 14, 0.88);
+      --bg-1: #2b0b1c;
+      --bg-2: #6b1d47;
+      --glow: rgba(244, 114, 182, 0.28);
+      --card: rgba(66, 18, 45, 0.88);
+      --border: rgba(249, 168, 212, 0.38);
+      --text: #fff5fa;
+      --muted: #f9c6df;
+      --accent: #f472b6;
+      --surface: rgba(36, 9, 24, 0.88);
     }
 
     * { box-sizing: border-box; }
@@ -394,13 +370,59 @@
       overflow-y: auto;
       background: var(--bg-2);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      border-radius: 20px;
+      padding: 20px;
       display: grid;
-      gap: 12px;
+      gap: 14px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
     }
 
-    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .theme-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .theme-btn {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      border-radius: 14px;
+    }
+
+    .file-pick-btn {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5a4, #0f766e);
+      border: 1.5px solid rgba(94, 234, 212, 0.7);
+      color: #f0fdfa;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.35);
+    }
+
+    .selected-file-name {
+      margin-top: 7px;
+      font-size: 0.88rem;
+      color: var(--text);
+      text-align: center;
+      opacity: 0.9;
+      word-break: break-all;
+    }
+
+    .cache-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px 16px;
+      font-size: 15.5px;
+      font-weight: 800;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #9a3412, #7c2d12);
+      border: 1.5px solid rgba(251, 146, 60, 0.55);
+      color: #ffedd5;
+    }
 
     .result-badge {
       display: inline-flex;
@@ -454,7 +476,7 @@
     }
 
     .field-label {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       letter-spacing: 0.9px;
       color: var(--muted);
       text-transform: uppercase;
@@ -621,31 +643,31 @@
     </section>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.8</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.9</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
-      <h3 style="margin:0;">Ayarlar ve Temalar</h3>
+      <h3 style="margin:0;font-size:1.25rem;">Ayarlar ve Temalar</h3>
 
       <div>
-        <div class="field-label" style="margin-bottom:6px;">Tema Seçimi</div>
-        <div class="theme-grid">
-          <button type="button" data-theme-choice="navy">Navy Teal</button>
-          <button type="button" data-theme-choice="emerald">Emerald Mint</button>
-          <button type="button" data-theme-choice="indigo">Royal Indigo</button>
-          <button type="button" data-theme-choice="graphite">Amber Graphite</button>
-          <button type="button" data-theme-choice="crimson" style="grid-column:span 2;">Crimson Rose</button>
+        <div class="field-label" style="margin-bottom:8px;">Tema Seçimi</div>
+        <div class="theme-list">
+          <button class="theme-btn" type="button" data-theme-choice="navy">Navy Teal</button>
+          <button class="theme-btn" type="button" data-theme-choice="indigo">Royal Indigo</button>
+          <button class="theme-btn" type="button" data-theme-choice="crimson">Crimson Rose</button>
         </div>
       </div>
 
       <div>
-        <div class="field-label" style="margin-bottom:6px;">Excel / CSV Yükle</div>
-        <input id="excelInput" type="file" accept=".xlsx,.xls,.csv,*/*" style="width:100%;color:var(--text);" />
-        <button type="button" style="width:100%;margin-top:8px;" onclick="clearCache()">Önbelleği Temizle</button>
+        <div class="field-label" style="margin-bottom:8px;">Excel / CSV Yükle</div>
+        <label class="file-pick-btn btn" for="excelInput">📁 Dosya Seç</label>
+        <input id="excelInput" type="file" accept=".xlsx,.xls,.csv,*/*" style="display:none;" />
+        <div id="selectedFileName" class="selected-file-name">VERİ.xlsx henüz seçilmedi</div>
+        <button class="cache-btn" type="button" onclick="clearCache()">Önbelleği Temizle</button>
         <div id="dbStatus" class="status" style="text-align:left;">VERİ.xlsx henüz yüklenmedi.</div>
       </div>
 
-      <button id="closeSettingsBtn" type="button" style="width:100%;">Kapat</button>
+      <button id="closeSettingsBtn" type="button" style="width:100%;padding:13px;font-size:15.5px;">Kapat</button>
     </div>
   </div>
 
@@ -697,8 +719,10 @@
     }
 
     function applyTheme(theme) {
-      document.body.dataset.theme = theme;
-      try { localStorage.setItem("malzemebul_theme", theme); } catch (_) {}
+      const allowed = ["navy", "indigo", "crimson"];
+      const safeTheme = allowed.includes(theme) ? theme : "navy";
+      document.body.dataset.theme = safeTheme;
+      try { localStorage.setItem("malzemebul_theme", safeTheme); } catch (_) {}
     }
 
     function showToast(msg) {
@@ -811,6 +835,7 @@
       tx.objectStore(STORE).clear();
       items = [];
       updateCountBadge();
+      document.getElementById("selectedFileName").textContent = "VERİ.xlsx henüz seçilmedi";
       document.getElementById("dbStatus").textContent = "Önbellek temizlendi.";
       document.getElementById("results").innerHTML = "";
       document.getElementById("resultsStatus").textContent = "Sonuçlar burada görünür.";
@@ -831,6 +856,7 @@
     document.getElementById("excelInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      document.getElementById("selectedFileName").textContent = file.name;
       document.getElementById("dbStatus").textContent = "Dosya okunuyor, lütfen bekleyin...";
       try {
         const buf = await file.arrayBuffer();
@@ -850,17 +876,7 @@
         await saveToDB(parsed);
         items = parsed;
         updateCountBadge();
-        document.getElementById("dbStatus").textContent = `Yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt (${file.name})`;
-        search();
-      } catch (err) {
-        document.getElementById("dbStatus").textContent = "Dosya okunamadı: " + (err && err.message ? err.message : err);
-      }
-    });
-
-    function copyText(val, label) {
-      if (!val) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(val).then(() => showToast(`${label} kopyalandı`)).catch(() => fallbackCopy(val, label));
+        document.getElementById("dbStatus").textContent = `Yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt (${file.name})`; search(); } catch (err) { document.getElementById("dbStatus").textContent = "Dosya okunamadı: " + (err && err.message ? err.message : err); } });  function copyText(val, label) { if (!val) return; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(val).then(() => showToast(`${label} kopyalandı`)).catch(() => fallbackCopy(val, label));
       } else {
         fallbackCopy(val, label);
       }
@@ -873,63 +889,7 @@
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
-      showToast(`${label} kopyalandı`);
-    }
-
-    function hasValidGtinCheckDigit(digits) {
-      if (!/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/.test(digits)) return false;
-      const body = digits.slice(0, -1);
-      const expected = Number(digits.slice(-1));
-      let sum = 0;
-      for (let i = body.length - 1, pos = 1; i >= 0; i--, pos++) {
-        const n = Number(body[i]);
-        sum += (pos % 2 === 1) ? n * 3 : n;
-      }
-      const check = (10 - (sum % 10)) % 10;
-      return check === expected;
-    }
-
-    function buildBarcodeVariants(rawText) {
-      const cleaned = String(rawText || "").trim();
-      const variants = [];
-      if (!cleaned) return variants;
-      variants.push(cleaned);
-      if (/^0\d{12}$/.test(cleaned)) {
-        variants.push(cleaned.slice(1));
-      }
-      if (/^\d{12}$/.test(cleaned)) {
-        variants.push("0" + cleaned);
-      }
-      return [...new Set(variants)];
-    }
-
-    function findMatchingItemFromRawText(rawText) {
-      const candidates = buildBarcodeVariants(rawText);
-      for (const cand of candidates) {
-        const exact = items.find(it =>
-          it.ean.trim() === cand || it.matNo.trim() === cand
-        );
-        if (exact) return { item: exact, matchedToken: cand };
-      }
-
-      const cleaned = String(rawText || "").trim();
-      const tokens = cleaned.split(/[\s,;|/\\\-]+/).filter(t => t.length >= 6);
-      for (const token of tokens) {
-        for (const cand of buildBarcodeVariants(token)) {
-          const found = items.find(it => it.ean.trim() === cand || it.matNo.trim() === cand);
-          if (found) return { item: found, matchedToken: cand };
-        }
-      }
-      return null;
-    }
-
-    function search() {
-      const q = document.getElementById("queryInput").value.trim().toLowerCase();
-      const box = document.getElementById("results");
-      const status = document.getElementById("resultsStatus");
-      if (!q) {
-        box.innerHTML = "";
-        status.textContent = items.length ? `Toplam ${items.length.toLocaleString("tr-TR")} kayıt hazır.` : "Arama için metin girin veya barkod tarayın.";
+      showToast(`${label} kopyalandı`); }  function hasValidGtinCheckDigit(digits) { if (!/^\d{8}$\vert{}^\d{12}$\vert{}^\d{13}$\vert{}^\d{14}$/.test(digits)) return false; const body = digits.slice(0, -1); const expected = Number(digits.slice(-1)); let sum = 0; for (let i = body.length - 1, pos = 1; i >= 0; i--, pos++) { const n = Number(body[i]); sum += (pos \% 2 === 1) ? n * 3 : n; } const check = (10 - (sum \% 10)) \% 10; return check === expected; }  function buildBarcodeVariants(rawText) { const cleaned = String(rawText \vert{}\vert{} "").trim(); const variants = []; if (!cleaned) return variants; variants.push(cleaned); if (/^0\d{12}$/.test(cleaned)) { variants.push(cleaned.slice(1)); } if (/^\d{12}$/.test(cleaned)) { variants.push("0" + cleaned); } return [...new Set(variants)]; }  function findMatchingItemFromRawText(rawText) { const candidates = buildBarcodeVariants(rawText); for (const cand of candidates) { const exact = items.find(it => it.ean.trim() === cand \vert{}\vert{} it.matNo.trim() === cand ); if (exact) return { item: exact, matchedToken: cand }; }  const cleaned = String(rawText \vert{}\vert{} "").trim(); const tokens = cleaned.split(/[\s,;\vert{}/\\\-]+/).filter(t => t.length >= 6); for (const token of tokens) { for (const cand of buildBarcodeVariants(token)) { const found = items.find(it => it.ean.trim() === cand \vert{}\vert{} it.matNo.trim() === cand); if (found) return { item: found, matchedToken: cand }; } } return null; }  function search() { const q = document.getElementById("queryInput").value.trim().toLowerCase(); const box = document.getElementById("results"); const status = document.getElementById("resultsStatus"); if (!q) { box.innerHTML = ""; status.textContent = items.length ? `Toplam ${items.length.toLocaleString("tr-TR")} kayıt hazır.` : "Arama için metin girin veya barkod tarayın.";
         return;
       }
       const matches = [];
@@ -947,298 +907,3 @@
       box.innerHTML = matches.map(m => `
         <div class="result-card">
           <div class="mat-box">
-            <div>
-              <div class="field-label">MALZEME NO:</div>
-              <div class="mat-value">${escapeHtml(m.matNo || "-")}</div>
-            </div>
-            <button class="icon-copy-btn" type="button" title="Malzeme No Kopyala" aria-label="Malzeme No Kopyala" onclick="copyText('${escapeJs(m.matNo)}', 'Malzeme No')">${COPY_ICON_SVG}</button>
-          </div>
-          <div class="desc-box">${escapeHtml(m.desc || "Açıklama yok")}</div>
-          <div class="barcode-row">
-            <div>
-              <div class="field-label">Barkod:</div>
-              <div class="barcode-value">${escapeHtml(m.ean || "-")}</div>
-            </div>
-            <div class="barcode-visual">||| || ||| | |||<br/>${escapeHtml(m.ean || "")}</div>
-            <button class="icon-copy-btn" type="button" title="Barkod Kopyala" aria-label="Barkod Kopyala" onclick="copyText('${escapeJs(m.ean)}', 'Barkod')">${COPY_ICON_SVG}</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
-
-    function escapeJs(s) {
-      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    }
-
-    function toggleCamera() {
-      if (scanning) stopCamera();
-      else startCamera();
-    }
-
-    function createFastReader() {
-      return new ZXing.BrowserMultiFormatReader(null, 60);
-    }
-
-    function sanitizeBarcodeReading(rawCode) {
-      const cleaned = String(rawCode || "").trim();
-      if (!cleaned) return null;
-
-      const found = findMatchingItemFromRawText(cleaned);
-      if (found) {
-        return { code: found.item.ean || found.item.matNo, matched: true };
-      }
-
-      if (/^\d+$/.test(cleaned)) {
-        if (cleaned.length < 8) return null;
-        if (cleaned.length === 13 && cleaned.startsWith("0") && hasValidGtinCheckDigit(cleaned.slice(1))) {
-          return { code: cleaned.slice(1), matched: false };
-        }
-        if (/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/.test(cleaned) && !hasValidGtinCheckDigit(cleaned)) {
-          return null;
-        }
-      }
-
-      return { code: cleaned, matched: false };
-    }
-
-    function handleCameraCode(rawCode, sourceLabel) {
-      if (!scanning || !rawCode) return;
-      const checked = sanitizeBarcodeReading(rawCode);
-      if (!checked) return;
-
-      const input = document.getElementById("queryInput");
-      input.value = checked.code;
-      document.getElementById("scanStatus").textContent = checked.matched
-        ? `Eşleşen barkod (${sourceLabel}): ${checked.code}`
-        : `Okunan barkod (${sourceLabel}): ${checked.code}`;
-      stopCamera();
-      search();
-    }
-
-    function startLandscapeAssist(video) {
-      clearInterval(landscapeTimer);
-      if (!landscapeCanvas) landscapeCanvas = document.createElement("canvas");
-      const assistReader = new ZXing.BrowserMultiFormatReader();
-
-      landscapeTimer = setInterval(async () => {
-        if (!scanning || landscapeBusy) return;
-        if (!video.videoWidth || !video.videoHeight) return;
-        landscapeBusy = true;
-        try {
-          const vw = video.videoWidth;
-          const vh = video.videoHeight;
-          const scale = Math.min(1, 480 / Math.max(vw, vh));
-          const sw = Math.max(1, Math.floor(vw * scale));
-          const sh = Math.max(1, Math.floor(vh * scale));
-
-          landscapeCanvas.width = sh;
-          landscapeCanvas.height = sw;
-          const ctx = landscapeCanvas.getContext("2d");
-          ctx.save();
-          ctx.translate(landscapeCanvas.width / 2, landscapeCanvas.height / 2);
-          ctx.rotate(Math.PI / 2);
-          ctx.drawImage(video, -sw / 2, -sh / 2, sw, sh);
-          ctx.restore();
-
-          const dataUrl = landscapeCanvas.toDataURL("image/jpeg", 0.62);
-          const res = await assistReader.decodeFromImageUrl(dataUrl);
-          if (res && res.getText()) {
-            handleCameraCode(res.getText(), "yatay");
-          }
-        } catch (_) {
-        } finally {
-          landscapeBusy = false;
-        }
-      }, 3200);
-    }
-
-    async function startCamera() {
-      if (!window.ZXing) {
-        document.getElementById("scanStatus").textContent = "Barkod kütüphanesi yüklenemedi (internet bağlantısı gerekli).";
-        return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        document.getElementById("scanStatus").textContent = "Bu ekran kameraya erişim desteklemiyor.";
-        return;
-      }
-      stopCamera();
-      codeReader = createFastReader();
-      const video = document.getElementById("video");
-      scannerBox.classList.add("active");
-      scanning = true;
-      setCameraButtonContent(true);
-
-      remainingSec = CAMERA_TIMEOUT_SEC;
-      timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (${remainingSec}...)`;
-      timerPill.classList.add("active");
-      document.getElementById("scanStatus").textContent = "Kamera açılıyor...";
-
-      countdownTimer = setInterval(() => {
-        remainingSec -= 1;
-        if (remainingSec <= 0) {
-          stopCamera();
-          document.getElementById("scanStatus").textContent = `${CAMERA_TIMEOUT_SEC} saniye doldu, kamera kapatıldı.`;
-          return;
-        }
-        timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (${remainingSec}...)`;
-      }, 1000);
-
-      try {
-        await codeReader.decodeFromConstraints(
-          { video: { facingMode: { ideal: "environment" } } },
-          video,
-          (result) => {
-            if (!scanning || !result) return;
-            handleCameraCode(result.getText(), "kamera");
-          }
-        );
-        startLandscapeAssist(video);
-      } catch (e) {
-        stopCamera();
-        document.getElementById("scanStatus").textContent = "Kamera açılamadı: " + (e && e.message ? e.message : "İzin veya WebView ayarı gerekli.");
-      }
-    }
-
-    function stopCamera() {
-      scanning = false;
-      landscapeBusy = false;
-      clearInterval(countdownTimer);
-      clearInterval(landscapeTimer);
-      countdownTimer = null;
-      landscapeTimer = null;
-      timerPill.classList.remove("active");
-      if (codeReader) {
-        try { codeReader.reset(); } catch (_) {}
-        codeReader = null;
-      }
-      const video = document.getElementById("video");
-      if (video.srcObject) {
-        try { video.srcObject.getTracks().forEach(t => t.stop()); } catch (_) {}
-        video.srcObject = null;
-      }
-      scannerBox.classList.remove("active");
-      setCameraButtonContent(false);
-    }
-
-    function loadBitmap(file) {
-      return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
-        img.src = url;
-      });
-    }
-
-    function makeCanvas(img, angle, crop) {
-      const c = crop || { x: 0, y: 0, w: 1, h: 1 };
-      const sx = Math.floor(img.naturalWidth * c.x);
-      const sy = Math.floor(img.naturalHeight * c.y);
-      const sw = Math.max(1, Math.floor(img.naturalWidth * c.w));
-      const sh = Math.max(1, Math.floor(img.naturalHeight * c.h));
-
-      const canvas = document.createElement("canvas");
-      const swap = angle === 90 || angle === 270;
-      canvas.width = swap ? sh : sw;
-      canvas.height = swap ? sw : sh;
-      const ctx = canvas.getContext("2d");
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.rotate((angle * Math.PI) / 180);
-      ctx.drawImage(img, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
-      return canvas;
-    }
-
-    async function tryDecodeCanvas(reader, canvas) {
-      try {
-        const res = await reader.decodeFromImageUrl(canvas.toDataURL("image/jpeg", 0.92));
-        const text = String(res.getText() || "").trim();
-        return text || null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    async function scanImage(event) {
-      const file = event.target.files[0];
-      if (!file || !window.ZXing) return;
-      document.getElementById("scanStatus").textContent = "Görsel döndürülerek ve kırpılarak taranıyor...";
-      const reader = new ZXing.BrowserMultiFormatReader();
-      const angles = [0, 90, 270, 180];
-      const crops = [
-        { x: 0, y: 0, w: 1, h: 1 },
-        { x: 0.05, y: 0.25, w: 0.9, h: 0.5 },
-        { x: 0, y: 0, w: 1, h: 0.55 },
-        { x: 0, y: 0.45, w: 1, h: 0.55 }
-      ];
-
-      try {
-        const img = await loadBitmap(file);
-        const candidates = [];
-
-        for (const angle of angles) {
-          for (const crop of crops) {
-            const canvas = makeCanvas(img, angle, crop);
-            const code = await tryDecodeCanvas(reader, canvas);
-            if (code && !candidates.includes(code)) {
-              candidates.push(code);
-              const found = findMatchingItemFromRawText(code);
-              if (found) {
-                const input = document.getElementById("queryInput");
-                input.value = found.item.ean || found.item.matNo;
-                document.getElementById("scanStatus").textContent =
-                  `Listede eşleşen barkod bulundu: ${input.value} (${angle}°)`;
-                search();
-                return;
-              }
-            }
-          }
-        }
-
-        if (candidates.length) {
-          const checked = sanitizeBarcodeReading(candidates[0]);
-          const fallbackCode = checked ? checked.code : candidates[0];
-          const input = document.getElementById("queryInput");
-          input.value = fallbackCode;
-          document.getElementById("scanStatus").textContent = `Okunan kod (listede tam eşleşme yok): ${fallbackCode}`;
-          search();
-        } else {
-          document.getElementById("scanStatus").textContent = "Görselde (0°/90°/180°/270°) barkod bulunamadı.";
-        }
-      } catch (_) {
-        document.getElementById("scanStatus").textContent = "Görsel açılamadı.";
-      } finally {
-        event.target.value = "";
-      }
-    }
-
-    document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.add("open"));
-    document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
-    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
-
-    settingsModal.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyTheme(btn.dataset.themeChoice);
-        settingsModal.classList.remove("open");
-      });
-    });
-
-    (async () => {
-      let savedTheme = "navy";
-      try { savedTheme = localStorage.getItem("malzemebul_theme") || "navy"; } catch (_) {}
-      applyTheme(savedTheme);
-      try {
-        items = await loadFromDB();
-        updateCountBadge();
-        if (items.length) {
-          document.getElementById("dbStatus").textContent = `Önbellekten yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt.`;
-          document.getElementById("resultsStatus").textContent = `Toplam ${items.length.toLocaleString("tr-TR")} kayıt hazır.`;
-        }
-      } catch (_) {}
-    })();
-  </script>
-</body>
-</html>
