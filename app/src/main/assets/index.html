@@ -87,30 +87,16 @@
       padding: 16px;
     }
 
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
+    .brand-wrap { display: flex; align-items: center; gap: 13px; }
 
     .brand-logo {
       filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.35)) drop-shadow(0 0 10px rgba(251, 191, 36, 0.22));
       flex-shrink: 0;
     }
 
-    .brand-title {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-      line-height: 1.1;
-    }
+    .brand-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.2px; line-height: 1.1; }
 
-    .header-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-    }
+    .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 
     .settings-btn {
       padding: 10px 15px;
@@ -119,11 +105,7 @@
       background: rgba(15, 45, 58, 0.85);
     }
 
-    .gear-icon {
-      display: inline-block;
-      font-size: 1.28em;
-      line-height: 1;
-    }
+    .gear-icon { display: inline-block; font-size: 1.28em; line-height: 1; }
 
     .count-badge {
       font-size: 0.9rem;
@@ -137,11 +119,7 @@
       white-space: nowrap;
     }
 
-    .search-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .search-row { display: flex; gap: 8px; align-items: center; }
 
     .search-wrap {
       flex: 1;
@@ -182,22 +160,8 @@
       overflow: hidden;
     }
 
-    .wave-bars {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      height: 16px;
-    }
-
-    .wave-bars i {
-      display: block;
-      width: 2.5px;
-      height: 7px;
-      border-radius: 999px;
-      background: currentColor;
-      transition: height 0.2s ease;
-    }
-
+    .wave-bars { display: inline-flex; align-items: center; gap: 2px; height: 16px; }
+    .wave-bars i { display: block; width: 2.5px; height: 7px; border-radius: 999px; background: currentColor; transition: height 0.2s ease; }
     .wave-bars i:nth-child(2) { height: 14px; }
     .wave-bars i:nth-child(3) { height: 10px; }
     .wave-bars i:nth-child(4) { height: 15px; }
@@ -210,9 +174,7 @@
       animation: pulseRing 1.1s ease-in-out infinite;
     }
 
-    .wave-btn.listening .wave-bars i {
-      animation: waveBounce 0.65s ease-in-out infinite;
-    }
+    .wave-btn.listening .wave-bars i { animation: waveBounce 0.65s ease-in-out infinite; }
     .wave-btn.listening .wave-bars i:nth-child(2) { animation-delay: 0.1s; }
     .wave-btn.listening .wave-bars i:nth-child(3) { animation-delay: 0.2s; }
     .wave-btn.listening .wave-bars i:nth-child(4) { animation-delay: 0.3s; }
@@ -243,12 +205,7 @@
       gap: 6px;
     }
 
-    .action-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
+    .action-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 
     .action-grid .action-btn {
       width: 100%;
@@ -267,33 +224,12 @@
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
-    .action-grid .action-btn span {
-      display: block;
-      width: 100%;
-      text-align: center;
-    }
+    .action-grid .action-btn span { display: block; width: 100%; text-align: center; }
+    .action-grid .action-btn svg { width: 34px; height: 34px; display: block; flex-shrink: 0; }
 
-    .action-grid .action-btn svg {
-      width: 34px;
-      height: 34px;
-      display: block;
-      flex-shrink: 0;
-    }
-
-    .btn-cam {
-      background: linear-gradient(135deg, #16a37a, #0f5c4e);
-      border: 1.5px solid rgba(110, 231, 183, 0.55);
-    }
-
-    .btn-gal {
-      background: linear-gradient(135deg, #1f536e, #162e46);
-      border: 1.5px solid rgba(125, 211, 252, 0.45);
-    }
-
-    .btn-clr {
-      background: linear-gradient(135deg, #c25938, #7c3522);
-      border: 1.5px solid rgba(253, 186, 116, 0.5);
-    }
+    .btn-cam { background: linear-gradient(135deg, #16a37a, #0f5c4e); border: 1.5px solid rgba(110, 231, 183, 0.55); }
+    .btn-gal { background: linear-gradient(135deg, #1f536e, #162e46); border: 1.5px solid rgba(125, 211, 252, 0.45); }
+    .btn-clr { background: linear-gradient(135deg, #c25938, #7c3522); border: 1.5px solid rgba(253, 186, 116, 0.5); }
 
     .timer-pill {
       display: none;
@@ -322,7 +258,6 @@
     }
 
     .scanner-box.active { display: block; }
-
     video { width: 100%; max-height: 270px; object-fit: cover; display: block; }
 
     .laser {
@@ -342,20 +277,14 @@
       100% { top: 15%; }
     }
 
-    .status {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 8px;
-      text-align: center;
-      word-break: break-word;
-    }
+    .status { color: var(--muted); font-size: 0.9rem; margin-top: 8px; text-align: center; word-break: break-word; }
 
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.74);
-      z-index: 999;
+      z-index: 9999;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -377,19 +306,8 @@
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
     }
 
-    .theme-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .theme-btn {
-      width: 100%;
-      padding: 13px 16px;
-      font-size: 16px;
-      font-weight: 800;
-      border-radius: 14px;
-    }
+    .theme-list { display: flex; flex-direction: column; gap: 9px; }
+    .theme-btn { width: 100%; padding: 13px 16px; font-size: 16px; font-weight: 800; border-radius: 14px; }
 
     .file-pick-btn {
       width: 100%;
@@ -403,14 +321,7 @@
       box-shadow: 0 8px 20px rgba(15, 118, 110, 0.35);
     }
 
-    .selected-file-name {
-      margin-top: 7px;
-      font-size: 0.88rem;
-      color: var(--text);
-      text-align: center;
-      opacity: 0.9;
-      word-break: break-all;
-    }
+    .selected-file-name { margin-top: 7px; font-size: 0.88rem; color: var(--text); text-align: center; opacity: 0.9; word-break: break-all; }
 
     .cache-btn {
       width: 100%;
@@ -475,84 +386,15 @@
       margin-bottom: 14px;
     }
 
-    .field-label {
-      font-size: 0.78rem;
-      letter-spacing: 0.9px;
-      color: var(--muted);
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    .mat-value {
-      font-size: 1.5rem;
-      font-weight: 900;
-      color: #ffffff;
-      margin-top: 4px;
-      word-break: break-all;
-      letter-spacing: 0.3px;
-    }
-
-    .desc-box {
-      font-size: 1.24rem;
-      line-height: 1.32;
-      font-weight: 800;
-      color: #f8e8c8;
-      padding: 4px 2px 14px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
-      margin-bottom: 14px;
-    }
-
-    .barcode-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .barcode-value {
-      font-size: 1.18rem;
-      font-weight: 800;
-      color: #f1f5f9;
-      margin-top: 3px;
-      word-break: break-all;
-    }
-
-    .barcode-visual {
-      background: #e2e8f0;
-      color: #0f172a;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 0.72rem;
-      letter-spacing: 2px;
-      text-align: center;
-      line-height: 1.25;
-    }
-
-    .icon-copy-btn {
-      width: 46px;
-      height: 46px;
-      padding: 0;
-      border-radius: 13px;
-      background: rgba(15, 42, 54, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      color: #cbd5e1;
-      flex-shrink: 0;
-    }
-
-    .icon-copy-btn svg {
-      width: 20px;
-      height: 20px;
-    }
-
-    .toast {
-      text-align: center;
-      font-size: 0.88rem;
-      color: #a7f3d0;
-      margin-top: 10px;
-      min-height: 20px;
-    }
+    .field-label { font-size: 0.78rem; letter-spacing: 0.9px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .mat-value { font-size: 1.5rem; font-weight: 900; color: #ffffff; margin-top: 4px; word-break: break-all; letter-spacing: 0.3px; }
+    .desc-box { font-size: 1.24rem; line-height: 1.32; font-weight: 800; color: #f8e8c8; padding: 4px 2px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.22); margin-bottom: 14px; }
+    .barcode-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .barcode-value { font-size: 1.18rem; font-weight: 800; color: #f1f5f9; margin-top: 3px; word-break: break-all; }
+    .barcode-visual { background: #e2e8f0; color: #0f172a; padding: 6px 10px; border-radius: 8px; font-family: monospace; font-size: 0.72rem; letter-spacing: 2px; text-align: center; line-height: 1.25; }
+    .icon-copy-btn { width: 46px; height: 46px; padding: 0; border-radius: 13px; background: rgba(15, 42, 54, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1; flex-shrink: 0; }
+    .icon-copy-btn svg { width: 20px; height: 20px; }
+    .toast { text-align: center; font-size: 0.88rem; color: #a7f3d0; margin-top: 10px; min-height: 20px; }
 
     footer {
       text-align: center;
@@ -589,9 +431,7 @@
         <div class="search-wrap">
           <input id="queryInput" type="text" placeholder="Barkod girin, Enter'a basın veya tarayın..." autocomplete="off" onkeydown="handleSearchKey(event)" />
           <button id="micBtn" class="wave-btn" type="button" title="Sesle ara" aria-label="Sesle ara" onclick="toggleVoiceSearch()">
-            <span class="wave-bars" aria-hidden="true">
-              <i></i><i></i><i></i><i></i><i></i>
-            </span>
+            <span class="wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           </button>
         </div>
         <button type="button" onclick="search()">🔍 Ara</button>
@@ -615,24 +455,14 @@
 
         <button class="action-btn btn-clr" type="button" onclick="clearSearch()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/>
-            <path d="M3 3v5h5"/>
-            <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/>
-            <path d="M21 21v-5h-5"/>
+            <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/><path d="M21 21v-5h-5"/>
           </svg>
           <span>Temizle</span>
         </button>
       </div>
 
-      <div id="timerPill" class="timer-pill">
-        <span id="timerText">Kamera 15 sn içinde kapanacak (15...)</span>
-      </div>
-
-      <div id="scannerBox" class="scanner-box">
-        <video id="video" playsinline muted></video>
-        <div class="laser"></div>
-      </div>
-
+      <div id="timerPill" class="timer-pill"><span id="timerText">Kamera 15 sn içinde kapanacak (15...)</span></div>
+      <div id="scannerBox" class="scanner-box"><video id="video" playsinline muted></video><div class="laser"></div></div>
       <div id="scanStatus" class="status"></div>
     </section>
 
@@ -643,7 +473,7 @@
     </section>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.9</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.0</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -672,10 +502,15 @@
   </div>
 
   <script>
+    window.onerror = function (msg, _src, line) {
+      var el = document.getElementById("scanStatus");
+      if (el) el.textContent = "JS Hatası (" + line + "): " + msg;
+    };
+
     const DB_NAME = "MalzemeBulDB";
     const STORE = "items";
     const CAMERA_TIMEOUT_SEC = 15;
-    const COPY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const COPY_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
     let items = [];
     let codeReader = null;
@@ -696,31 +531,28 @@
     const countBadge = document.getElementById("countBadge");
     const micBtn = document.getElementById("micBtn");
 
-    function setCameraButtonContent(isOpen) {
-      if (isOpen) {
-        scanBtn.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <rect x="6" y="6" width="12" height="12" rx="2.5"/>
-          </svg>
-          <span>Kapat</span>
-        `;
-      } else {
-        scanBtn.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M9 4l-1.6 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.4L15 4H9zm3 4.5A4.5 4.5 0 1 1 7.5 13 4.5 4.5 0 0 1 12 8.5zm0 2.3A2.2 2.2 0 1 0 14.2 13 2.2 2.2 0 0 0 12 10.8z"/>
-          </svg>
-          <span>Kamera</span>
-        `;
-      }
+    function openSettingsModal() {
+      if (!settingsModal) return;
+      settingsModal.classList.add("open");
+      settingsModal.setAttribute("aria-hidden", "false");
     }
 
-    function updateCountBadge() {
-      countBadge.textContent = `✓ ${items.length.toLocaleString("tr-TR")} kayıt`;
+    function closeSettingsModal() {
+      if (!settingsModal) return;
+      settingsModal.classList.remove("open");
+      settingsModal.setAttribute("aria-hidden", "true");
     }
+
+    function setCameraButtonContent(isOpen) {
+      scanBtn.innerHTML = isOpen
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg><span>Kapat</span>'
+        : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4l-1.6 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.4L15 4H9zm3 4.5A4.5 4.5 0 1 1 7.5 13 4.5 4.5 0 0 1 12 8.5zm0 2.3A2.2 2.2 0 1 0 14.2 13 2.2 2.2 0 0 0 12 10.8z"/></svg><span>Kamera</span>';
+    }
+
+    function updateCountBadge() { countBadge.textContent = "✓ " + items.length.toLocaleString("tr-TR") + " kayıt"; }
 
     function applyTheme(theme) {
-      const allowed = ["navy", "indigo", "crimson"];
-      const safeTheme = allowed.includes(theme) ? theme : "navy";
+      const safeTheme = ["navy", "indigo", "crimson"].includes(theme) ? theme : "navy";
       document.body.dataset.theme = safeTheme;
       try { localStorage.setItem("malzemebul_theme", safeTheme); } catch (_) {}
     }
@@ -733,20 +565,14 @@
     }
 
     function handleSearchKey(event) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        search();
-      }
+      if (event.key === "Enter") { event.preventDefault(); search(); }
     }
 
     function normalizeSpokenQuery(raw) {
       const trimmed = String(raw || "").trim();
       if (!trimmed) return "";
       const compact = trimmed.replace(/\s+/g, "");
-      if (/^[0-9\-]+$/.test(compact)) {
-        return compact.replace(/-/g, "");
-      }
-      return trimmed;
+      return /^[0-9\-]+$/.test(compact) ? compact.replace(/-/g, "") : trimmed;
     }
 
     function toggleVoiceSearch() {
@@ -755,37 +581,24 @@
       }
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        document.getElementById("scanStatus").textContent = "Bu WebView sesle aramayı desteklemiyor (Manifest/MainActivity mikrofon izni gerekebilir).";
+        document.getElementById("scanStatus").textContent = "Bu WebView sesle aramayı desteklemiyor.";
         return;
       }
-      if (listening && recognition) {
-        recognition.stop();
-        return;
-      }
+      if (listening && recognition) { recognition.stop(); return; }
       recognition = new SpeechRec();
       recognition.lang = "tr-TR";
       recognition.interimResults = false;
-      recognition.onstart = () => {
-        listening = true;
-        micBtn.classList.add("listening");
-        document.getElementById("scanStatus").textContent = "Dinleniyor...";
-      };
+      recognition.onstart = () => { listening = true; micBtn.classList.add("listening"); document.getElementById("scanStatus").textContent = "Dinleniyor..."; };
       recognition.onresult = (event) => {
-        const rawSpoken = String(event.results[0][0].transcript || "").trim();
-        const spoken = normalizeSpokenQuery(rawSpoken);
-        const input = document.getElementById("queryInput");
-        input.value = spoken;
-        document.getElementById("scanStatus").textContent = `Sesli arama: ${spoken}`;
+        const spoken = normalizeSpokenQuery(String(event.results[0][0].transcript || "").trim());
+        document.getElementById("queryInput").value = spoken;
+        document.getElementById("scanStatus").textContent = "Sesli arama: " + spoken;
         search();
       };
       recognition.onerror = (e) => {
-        const err = e && e.error ? e.error : "izin/destek";
-        document.getElementById("scanStatus").textContent = `Ses alınamadı (${err}). Uygulama izinlerinde mikrofon izni görünmüyorsa MainActivity/Manifest kontrolü gerekir.`;
+        document.getElementById("scanStatus").textContent = "Ses alınamadı (" + ((e && e.error) || "izin/destek") + ").";
       };
-      recognition.onend = () => {
-        listening = false;
-        micBtn.classList.remove("listening");
-      };
+      recognition.onend = () => { listening = false; micBtn.classList.remove("listening"); };
       recognition.start();
     }
 
@@ -794,9 +607,7 @@
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains(STORE)) {
-            db.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
-          }
+          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -808,22 +619,15 @@
       const tx = db.transaction(STORE, "readwrite");
       const store = tx.objectStore(STORE);
       store.clear();
-      const chunkSize = 2000;
-      for (let i = 0; i < rows.length; i += chunkSize) {
-        rows.slice(i, i + chunkSize).forEach(r => store.add(r));
-      }
-      return new Promise((resolve, reject) => {
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error);
-      });
+      for (let i = 0; i < rows.length; i += 2000) rows.slice(i, i + 2000).forEach(r => store.add(r));
+      return new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
     }
 
     async function loadFromDB() {
       const db = await openDB();
       const tx = db.transaction(STORE, "readonly");
-      const store = tx.objectStore(STORE);
       return new Promise((resolve, reject) => {
-        const req = store.getAll();
+        const req = tx.objectStore(STORE).getAll();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => reject(req.error);
       });
@@ -848,7 +652,7 @@
       document.getElementById("results").innerHTML = "";
       document.getElementById("scanStatus").textContent = "";
       document.getElementById("resultsStatus").textContent = items.length
-        ? `Toplam ${items.length.toLocaleString("tr-TR")} kayıt hazır.`
+        ? "Toplam " + items.length.toLocaleString("tr-TR") + " kayıt hazır."
         : "Arama için metin girin veya barkod tarayın.";
       showToast("Yeni tarama için hazır · Arama temizlendi");
     }
@@ -876,10 +680,18 @@
         await saveToDB(parsed);
         items = parsed;
         updateCountBadge();
-        document.getElementById("dbStatus").textContent = `Yüklendi: ${items.length.toLocaleString("tr-TR")} kayıt (${file.name})`; search(); } catch (err) { document.getElementById("dbStatus").textContent = "Dosya okunamadı: " + (err && err.message ? err.message : err); } });  function copyText(val, label) { if (!val) return; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(val).then(() => showToast(`${label} kopyalandı`)).catch(() => fallbackCopy(val, label));
-      } else {
-        fallbackCopy(val, label);
+        document.getElementById("dbStatus").textContent = "Yüklendi: " + items.length.toLocaleString("tr-TR") + " kayıt (" + file.name + ")";
+        search();
+      } catch (err) {
+        document.getElementById("dbStatus").textContent = "Dosya okunamadı: " + ((err && err.message) || err);
       }
+    });
+
+    function copyText(val, label) {
+      if (!val) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => showToast(label + " kopyalandı")).catch(() => fallbackCopy(val, label));
+      } else fallbackCopy(val, label);
     }
 
     function fallbackCopy(val, label) {
@@ -889,7 +701,51 @@
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
-      showToast(`${label} kopyalandı`); }  function hasValidGtinCheckDigit(digits) { if (!/^\d{8}$\vert{}^\d{12}$\vert{}^\d{13}$\vert{}^\d{14}$/.test(digits)) return false; const body = digits.slice(0, -1); const expected = Number(digits.slice(-1)); let sum = 0; for (let i = body.length - 1, pos = 1; i >= 0; i--, pos++) { const n = Number(body[i]); sum += (pos \% 2 === 1) ? n * 3 : n; } const check = (10 - (sum \% 10)) \% 10; return check === expected; }  function buildBarcodeVariants(rawText) { const cleaned = String(rawText \vert{}\vert{} "").trim(); const variants = []; if (!cleaned) return variants; variants.push(cleaned); if (/^0\d{12}$/.test(cleaned)) { variants.push(cleaned.slice(1)); } if (/^\d{12}$/.test(cleaned)) { variants.push("0" + cleaned); } return [...new Set(variants)]; }  function findMatchingItemFromRawText(rawText) { const candidates = buildBarcodeVariants(rawText); for (const cand of candidates) { const exact = items.find(it => it.ean.trim() === cand \vert{}\vert{} it.matNo.trim() === cand ); if (exact) return { item: exact, matchedToken: cand }; }  const cleaned = String(rawText \vert{}\vert{} "").trim(); const tokens = cleaned.split(/[\s,;\vert{}/\\\-]+/).filter(t => t.length >= 6); for (const token of tokens) { for (const cand of buildBarcodeVariants(token)) { const found = items.find(it => it.ean.trim() === cand \vert{}\vert{} it.matNo.trim() === cand); if (found) return { item: found, matchedToken: cand }; } } return null; }  function search() { const q = document.getElementById("queryInput").value.trim().toLowerCase(); const box = document.getElementById("results"); const status = document.getElementById("resultsStatus"); if (!q) { box.innerHTML = ""; status.textContent = items.length ? `Toplam ${items.length.toLocaleString("tr-TR")} kayıt hazır.` : "Arama için metin girin veya barkod tarayın.";
+      showToast(label + " kopyalandı");
+    }
+
+    function hasValidGtinCheckDigit(digits) {
+      if (!/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/.test(digits)) return false;
+      const body = digits.slice(0, -1);
+      const expected = Number(digits.slice(-1));
+      let sum = 0;
+      for (let i = body.length - 1, pos = 1; i >= 0; i--, pos++) {
+        sum += (pos % 2 === 1) ? Number(body[i]) * 3 : Number(body[i]);
+      }
+      return ((10 - (sum % 10)) % 10) === expected;
+    }
+
+    function buildBarcodeVariants(rawText) {
+      const cleaned = String(rawText || "").trim();
+      if (!cleaned) return [];
+      const variants = [cleaned];
+      if (/^0\d{12}$/.test(cleaned)) variants.push(cleaned.slice(1));
+      if (/^\d{12}$/.test(cleaned)) variants.push("0" + cleaned);
+      return [...new Set(variants)];
+    }
+
+    function findMatchingItemFromRawText(rawText) {
+      for (const cand of buildBarcodeVariants(rawText)) {
+        const exact = items.find(it => it.ean.trim() === cand || it.matNo.trim() === cand);
+        if (exact) return { item: exact, matchedToken: cand };
+      }
+      const tokens = String(rawText || "").trim().split(/[\s,;|/\\\-]+/).filter(t => t.length >= 6);
+      for (const token of tokens) {
+        for (const cand of buildBarcodeVariants(token)) {
+          const found = items.find(it => it.ean.trim() === cand || it.matNo.trim() === cand);
+          if (found) return { item: found, matchedToken: cand };
+        }
+      }
+      return null;
+    }
+
+    function search() {
+      const q = document.getElementById("queryInput").value.trim().toLowerCase();
+      const box = document.getElementById("results");
+      const status = document.getElementById("resultsStatus");
+      if (!q) {
+        box.innerHTML = "";
+        status.textContent = items.length ? "Toplam " + items.length.toLocaleString("tr-TR") + " kayıt hazır." : "Arama için metin girin veya barkod tarayın.";
         return;
       }
       const matches = [];
@@ -901,9 +757,220 @@
         }
       }
       status.innerHTML = matches.length
-        ? `<span class="result-badge">✓ ${matches.length === 100 ? "İlk 100" : matches.length} Eşleşme Bulundu</span>`
+        ? '<span class="result-badge">✓ ' + (matches.length === 100 ? "İlk 100" : matches.length) + " Eşleşme Bulundu</span>"
         : "Eşleşme bulunamadı.";
 
-      box.innerHTML = matches.map(m => `
-        <div class="result-card">
-          <div class="mat-box">
+      box.innerHTML = matches.map(m =>
+        '<div class="result-card">' +
+          '<div class="mat-box"><div><div class="field-label">MALZEME NO:</div><div class="mat-value">' + escapeHtml(m.matNo || "-") + '</div></div>' +
+          '<button class="icon-copy-btn" type="button" onclick="copyText(\'' + escapeJs(m.matNo) + '\', \'Malzeme No\')">' + COPY_ICON_SVG + '</button></div>' +
+          '<div class="desc-box">' + escapeHtml(m.desc || "Açıklama yok") + '</div>' +
+          '<div class="barcode-row"><div><div class="field-label">Barkod:</div><div class="barcode-value">' + escapeHtml(m.ean || "-") + '</div></div>' +
+          '<div class="barcode-visual">||| || ||| | |||<br/>' + escapeHtml(m.ean || "") + '</div>' +
+          '<button class="icon-copy-btn" type="button" onclick="copyText(\'' + escapeJs(m.ean) + '\', \'Barkod\')">' + COPY_ICON_SVG + '</button></div>' +
+        '</div>'
+      ).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function escapeJs(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function toggleCamera() {
+      if (scanning) stopCamera();
+      else startCamera();
+    }
+
+    function createFastReader() {
+      return new ZXing.BrowserMultiFormatReader(null, 60);
+    }
+
+    function sanitizeBarcodeReading(rawCode) {
+      const cleaned = String(rawCode || "").trim();
+      if (!cleaned) return null;
+      const found = findMatchingItemFromRawText(cleaned);
+      if (found) return { code: found.item.ean || found.item.matNo, matched: true };
+      if (/^\d+$/.test(cleaned)) {
+        if (cleaned.length < 8) return null;
+        if (cleaned.length === 13 && cleaned.startsWith("0") && hasValidGtinCheckDigit(cleaned.slice(1))) {
+          return { code: cleaned.slice(1), matched: false };
+        }
+        if (/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/.test(cleaned) && !hasValidGtinCheckDigit(cleaned)) return null;
+      }
+      return { code: cleaned, matched: false };
+    }
+
+    function handleCameraCode(rawCode, sourceLabel) {
+      if (!scanning || !rawCode) return;
+      const checked = sanitizeBarcodeReading(rawCode);
+      if (!checked) return;
+      document.getElementById("queryInput").value = checked.code;
+      document.getElementById("scanStatus").textContent = (checked.matched ? "Eşleşen barkod (" : "Okunan barkod (") + sourceLabel + "): " + checked.code;
+      stopCamera();
+      search();
+    }
+
+    function startLandscapeAssist(video) {
+      clearInterval(landscapeTimer);
+      if (!landscapeCanvas) landscapeCanvas = document.createElement("canvas");
+      const assistReader = new ZXing.BrowserMultiFormatReader();
+      landscapeTimer = setInterval(async () => {
+        if (!scanning || landscapeBusy || !video.videoWidth || !video.videoHeight) return;
+        landscapeBusy = true;
+        try {
+          const vw = video.videoWidth, vh = video.videoHeight;
+          const scale = Math.min(1, 480 / Math.max(vw, vh));
+          const sw = Math.max(1, Math.floor(vw * scale)), sh = Math.max(1, Math.floor(vh * scale));
+          landscapeCanvas.width = sh; landscapeCanvas.height = sw;
+          const ctx = landscapeCanvas.getContext("2d");
+          ctx.save(); ctx.translate(sh / 2, sw / 2); ctx.rotate(Math.PI / 2); ctx.drawImage(video, -sw / 2, -sh / 2, sw, sh); ctx.restore();
+          const res = await assistReader.decodeFromImageUrl(landscapeCanvas.toDataURL("image/jpeg", 0.62));
+          if (res && res.getText()) handleCameraCode(res.getText(), "yatay");
+        } catch (_) {} finally { landscapeBusy = false; }
+      }, 3200);
+    }
+
+    async function startCamera() {
+      const statusEl = document.getElementById("scanStatus");
+      if (!window.ZXing || !ZXing.BrowserMultiFormatReader) {
+        statusEl.textContent = "Barkod kütüphanesi yüklenemedi (internet bağlantısı gerekli).";
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "Bu ekran kameraya erişim desteklemiyor.";
+        return;
+      }
+      stopCamera();
+      codeReader = createFastReader();
+      const video = document.getElementById("video");
+      scannerBox.classList.add("active");
+      scanning = true;
+      setCameraButtonContent(true);
+      remainingSec = CAMERA_TIMEOUT_SEC;
+      timerText.textContent = "Kamera " + remainingSec + " sn içinde kapanacak (" + remainingSec + "...)";
+      timerPill.classList.add("active");
+      statusEl.textContent = "Kamera açılıyor...";
+
+      countdownTimer = setInterval(() => {
+        remainingSec -= 1;
+        if (remainingSec <= 0) { stopCamera(); statusEl.textContent = CAMERA_TIMEOUT_SEC + " saniye doldu, kamera kapatıldı."; return; }
+        timerText.textContent = "Kamera " + remainingSec + " sn içinde kapanacak (" + remainingSec + "...)";
+      }, 1000);
+
+      try {
+        await codeReader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } } }, video, (result) => {
+          if (scanning && result) handleCameraCode(result.getText(), "kamera");
+        });
+        startLandscapeAssist(video);
+      } catch (e) {
+        stopCamera();
+        statusEl.textContent = "Kamera açılamadı: " + ((e && e.message) || "İzin veya WebView ayarı gerekli.");
+      }
+    }
+
+    function stopCamera() {
+      scanning = false; landscapeBusy = false;
+      clearInterval(countdownTimer); clearInterval(landscapeTimer);
+      countdownTimer = null; landscapeTimer = null;
+      timerPill.classList.remove("active");
+      if (codeReader) { try { codeReader.reset(); } catch (_) {} codeReader = null; }
+      const video = document.getElementById("video");
+      if (video.srcObject) { try { video.srcObject.getTracks().forEach(t => t.stop()); } catch (_) {} video.srcObject = null; }
+      scannerBox.classList.remove("active");
+      setCameraButtonContent(false);
+    }
+
+    function loadBitmap(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      });
+    }
+
+    function makeCanvas(img, angle, crop) {
+      const c = crop || { x: 0, y: 0, w: 1, h: 1 };
+      const sx = Math.floor(img.naturalWidth * c.x), sy = Math.floor(img.naturalHeight * c.y);
+      const sw = Math.max(1, Math.floor(img.naturalWidth * c.w)), sh = Math.max(1, Math.floor(img.naturalHeight * c.h));
+      const canvas = document.createElement("canvas");
+      const swap = angle === 90 || angle === 270;
+      canvas.width = swap ? sh : sw; canvas.height = swap ? sw : sh;
+      const ctx = canvas.getContext("2d");
+      ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate((angle * Math.PI) / 180);
+      ctx.drawImage(img, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
+      return canvas;
+    }
+
+    async function tryDecodeCanvas(reader, canvas) {
+      try {
+        const res = await reader.decodeFromImageUrl(canvas.toDataURL("image/jpeg", 0.92));
+        return String(res.getText() || "").trim() || null;
+      } catch (_) { return null; }
+    }
+
+    async function scanImage(event) {
+      const file = event.target.files[0];
+      if (!file || !window.ZXing) return;
+      document.getElementById("scanStatus").textContent = "Görsel döndürülerek ve kırpılarak taranıyor...";
+      const reader = new ZXing.BrowserMultiFormatReader();
+      const angles = [0, 90, 270, 180];
+      const crops = [{ x: 0, y: 0, w: 1, h: 1 }, { x: 0.05, y: 0.25, w: 0.9, h: 0.5 }, { x: 0, y: 0, w: 1, h: 0.55 }, { x: 0, y: 0.45, w: 1, h: 0.55 }];
+      try {
+        const img = await loadBitmap(file);
+        const candidates = [];
+        for (const angle of angles) {
+          for (const crop of crops) {
+            const code = await tryDecodeCanvas(reader, makeCanvas(img, angle, crop));
+            if (code && !candidates.includes(code)) {
+              candidates.push(code);
+              const found = findMatchingItemFromRawText(code);
+              if (found) {
+                document.getElementById("queryInput").value = found.item.ean || found.item.matNo;
+                document.getElementById("scanStatus").textContent = "Listede eşleşen barkod bulundu: " + document.getElementById("queryInput").value + " (" + angle + "°)";
+                search(); return;
+              }
+            }
+          }
+        }
+        if (candidates.length) {
+          const checked = sanitizeBarcodeReading(candidates[0]);
+          document.getElementById("queryInput").value = checked ? checked.code : candidates[0];
+          document.getElementById("scanStatus").textContent = "Okunan kod (listede tam eşleşme yok): " + document.getElementById("queryInput").value;
+          search();
+        } else {
+          document.getElementById("scanStatus").textContent = "Görselde (0°/90°/180°/270°) barkod bulunamadı.";
+        }
+      } catch (_) {
+        document.getElementById("scanStatus").textContent = "Görsel açılamadı.";
+      } finally { event.target.value = ""; }
+    }
+
+    document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
+    document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettingsModal(); });
+    settingsModal.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => { applyTheme(btn.dataset.themeChoice); closeSettingsModal(); });
+    });
+
+    (async () => {
+      let savedTheme = "navy";
+      try { savedTheme = localStorage.getItem("malzemebul_theme") || "navy"; } catch (_) {}
+      applyTheme(savedTheme);
+      try {
+        items = await loadFromDB();
+        updateCountBadge();
+        if (items.length) {
+          document.getElementById("dbStatus").textContent = "Önbellekten yüklendi: " + items.length.toLocaleString("tr-TR") + " kayıt.";
+          document.getElementById("resultsStatus").textContent = "Toplam " + items.length.toLocaleString("tr-TR") + " kayıt hazır.";
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
