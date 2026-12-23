@@ -143,6 +143,12 @@
       background: rgba(15, 45, 58, 0.85);
     }
 
+    .gear-icon {
+      display: inline-block;
+      font-size: 1.28em;
+      line-height: 1;
+    }
+
     .count-badge {
       font-size: 0.9rem;
       font-weight: 800;
@@ -271,7 +277,7 @@
     .action-grid .action-btn {
       width: 100%;
       border-radius: 16px;
-      padding: 15px 8px;
+      padding: 14px 8px;
       color: #fff;
       display: flex;
       flex-direction: column;
@@ -292,8 +298,8 @@
     }
 
     .action-grid .action-btn svg {
-      width: 28px;
-      height: 28px;
+      width: 34px;
+      height: 34px;
       display: block;
       flex-shrink: 0;
     }
@@ -551,7 +557,7 @@
         <div class="brand-title">MalzemeBul</div>
       </div>
       <div class="header-actions">
-        <button id="openSettingsBtn" class="settings-btn" type="button">⚙ Ayarlar</button>
+        <button id="openSettingsBtn" class="settings-btn" type="button"><span class="gear-icon" aria-hidden="true">⚙</span> Ayarlar</button>
         <div id="countBadge" class="count-badge">✓ 0 kayıt</div>
       </div>
     </section>
@@ -615,7 +621,7 @@
     </section>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.7</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v3.8</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -870,19 +876,49 @@
       showToast(`${label} kopyalandı`);
     }
 
-    function findMatchingItemFromRawText(rawText) {
+    function hasValidGtinCheckDigit(digits) {
+      if (!/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/.test(digits)) return false;
+      const body = digits.slice(0, -1);
+      const expected = Number(digits.slice(-1));
+      let sum = 0;
+      for (let i = body.length - 1, pos = 1; i >= 0; i--, pos++) {
+        const n = Number(body[i]);
+        sum += (pos % 2 === 1) ? n * 3 : n;
+      }
+      const check = (10 - (sum % 10)) % 10;
+      return check === expected;
+    }
+
+    function buildBarcodeVariants(rawText) {
       const cleaned = String(rawText || "").trim();
-      if (!cleaned) return null;
+      const variants = [];
+      if (!cleaned) return variants;
+      variants.push(cleaned);
+      if (/^0\d{12}$/.test(cleaned)) {
+        variants.push(cleaned.slice(1));
+      }
+      if (/^\d{12}$/.test(cleaned)) {
+        variants.push("0" + cleaned);
+      }
+      return [...new Set(variants)];
+    }
 
-      const exact = items.find(it =>
-        it.ean.trim() === cleaned || it.matNo.trim() === cleaned
-      );
-      if (exact) return { item: exact, matchedToken: cleaned };
+    function findMatchingItemFromRawText(rawText) {
+      const candidates = buildBarcodeVariants(rawText);
+      for (const cand of candidates) {
+        const exact = items.find(it =>
+          it.ean.trim() === cand || it.matNo.trim() === cand
+        );
+        if (exact) return { item: exact, matchedToken: cand };
+      }
 
+      const cleaned = String(rawText || "").trim();
       const tokens = cleaned.split(/[\s,;|/\\\-]+/).filter(t => t.length >= 6);
       for (const token of tokens) {
-        const found = items.find(it => it.ean.trim() === token || it.matNo.trim() === token);
-        if (found) return { item: found, matchedToken: token };
+        for (const cand of buildBarcodeVariants(token)) {
+          const found = items.find(it => it.ean.trim() === cand || it.matNo.trim() === cand);
+          if (found) return { item: found, matchedToken: cand };
+        }
       }
       return null;
     }
@@ -944,18 +980,41 @@
     }
 
     function createFastReader() {
-      return new ZXing.BrowserMultiFormatReader(null, 120);
+      return new ZXing.BrowserMultiFormatReader(null, 60);
+    }
+
+    function sanitizeBarcodeReading(rawCode) {
+      const cleaned = String(rawCode || "").trim();
+      if (!cleaned) return null;
+
+      const found = findMatchingItemFromRawText(cleaned);
+      if (found) {
+        return { code: found.item.ean || found.item.matNo, matched: true };
+      }
+
+      if (/^\d+$/.test(cleaned)) {
+        if (cleaned.length < 8) return null;
+        if (cleaned.length === 13 && cleaned.startsWith("0") && hasValidGtinCheckDigit(cleaned.slice(1))) {
+          return { code: cleaned.slice(1), matched: false };
+        }
+        if (/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/.test(cleaned) && !hasValidGtinCheckDigit(cleaned)) {
+          return null;
+        }
+      }
+
+      return { code: cleaned, matched: false };
     }
 
     function handleCameraCode(rawCode, sourceLabel) {
       if (!scanning || !rawCode) return;
-      const cleaned = String(rawCode).trim();
-      if (!cleaned) return;
-      const found = findMatchingItemFromRawText(cleaned);
-      const target = found ? (found.item.ean || found.item.matNo) : cleaned;
+      const checked = sanitizeBarcodeReading(rawCode);
+      if (!checked) return;
+
       const input = document.getElementById("queryInput");
-      input.value = target;
-      document.getElementById("scanStatus").textContent = `Okunan barkod (${sourceLabel}): ${target}`;
+      input.value = checked.code;
+      document.getElementById("scanStatus").textContent = checked.matched
+        ? `Eşleşen barkod (${sourceLabel}): ${checked.code}`
+        : `Okunan barkod (${sourceLabel}): ${checked.code}`;
       stopCamera();
       search();
     }
@@ -994,7 +1053,7 @@
         } finally {
           landscapeBusy = false;
         }
-      }, 2200);
+      }, 3200);
     }
 
     async function startCamera() {
@@ -1014,7 +1073,7 @@
       setCameraButtonContent(true);
 
       remainingSec = CAMERA_TIMEOUT_SEC;
-      timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (15...)`.replace("15...", `${remainingSec}...`);
+      timerText.textContent = `Kamera ${remainingSec} sn içinde kapanacak (${remainingSec}...)`;
       timerPill.classList.add("active");
       document.getElementById("scanStatus").textContent = "Kamera açılıyor...";
 
@@ -1140,7 +1199,8 @@
         }
 
         if (candidates.length) {
-          const fallbackCode = candidates[0];
+          const checked = sanitizeBarcodeReading(candidates[0]);
+          const fallbackCode = checked ? checked.code : candidates[0];
           const input = document.getElementById("queryInput");
           input.value = fallbackCode;
           document.getElementById("scanStatus").textContent = `Okunan kod (listede tam eşleşme yok): ${fallbackCode}`;
