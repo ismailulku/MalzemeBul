@@ -518,7 +518,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.1</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.2</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -892,7 +892,7 @@
     };
 
     function createFastReader() {
-      return new ZXing.BrowserMultiFormatReader(null, 35);
+      return new ZXing.BrowserMultiFormatReader(null, 60);
     }
 
     function sanitizeBarcodeReading(rawCode) {
@@ -921,22 +921,6 @@
       window.search();
     }
 
-    async function applyContinuousFocus(video) {
-      var statusEl = document.getElementById("scanStatus");
-      document.documentElement.style.setProperty("--cam-zoom", "1");
-      try {
-        var stream = video && video.srcObject;
-        var track = stream && stream.getVideoTracks && stream.getVideoTracks()[0];
-        if (track && typeof track.getCapabilities === "function" && typeof track.applyConstraints === "function") {
-          var caps = track.getCapabilities();
-          if (caps && Array.isArray(caps.focusMode) && caps.focusMode.indexOf("continuous") >= 0) {
-            await track.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
-          }
-        }
-      } catch (_) {}
-      if (statusEl) statusEl.textContent = "Kamera hazır (net odak / zoom kapalı)";
-    }
-
     function startLandscapeAssist(video) {
       clearInterval(landscapeTimer);
       if (!landscapeCanvas) landscapeCanvas = document.createElement("canvas");
@@ -946,15 +930,15 @@
         landscapeBusy = true;
         try {
           var vw = video.videoWidth, vh = video.videoHeight;
-          var scale = Math.min(1, 640 / Math.max(vw, vh));
+          var scale = Math.min(1, 480 / Math.max(vw, vh));
           var sw = Math.max(1, Math.floor(vw * scale)), sh = Math.max(1, Math.floor(vh * scale));
           landscapeCanvas.width = sh; landscapeCanvas.height = sw;
           var ctx = landscapeCanvas.getContext("2d");
           ctx.save(); ctx.translate(sh / 2, sw / 2); ctx.rotate(Math.PI / 2); ctx.drawImage(video, -sw / 2, -sh / 2, sw, sh); ctx.restore();
-          var res = await assistReader.decodeFromImageUrl(landscapeCanvas.toDataURL("image/jpeg", 0.72));
+          var res = await assistReader.decodeFromImageUrl(landscapeCanvas.toDataURL("image/jpeg", 0.62));
           if (res && res.getText()) handleCameraCode(res.getText(), "yatay");
         } catch (_) {} finally { landscapeBusy = false; }
-      }, 1800);
+      }, 3200);
     }
 
     async function startCamera(preserveCountdown) {
@@ -973,6 +957,7 @@
       stopCamera(true);
       codeReader = createFastReader();
       var video = document.getElementById("video");
+      document.documentElement.style.setProperty("--cam-zoom", "1");
       scannerBox.classList.add("active");
       scanning = true;
       setCameraButtonContent(true);
@@ -993,17 +978,10 @@
       }, 1000);
 
       try {
-        await codeReader.decodeFromConstraints({
-          video: {
-            facingMode: { ideal: "environment" },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-            advanced: [{ focusMode: "continuous" }]
-          }
-        }, video, function (result) {
+        await codeReader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } } }, video, function (result) {
           if (scanning && result) handleCameraCode(result.getText(), "kamera");
         });
-        await applyContinuousFocus(video);
+        statusEl.textContent = "Kamera hazır (hızlı tarama / zoom kapalı)";
         startLandscapeAssist(video);
       } catch (e) {
         stopCamera(true);
@@ -1033,11 +1011,7 @@
       orientationRecoverTimer = setTimeout(function () {
         var video = document.getElementById("video");
         var hasLiveTrack = video && video.srcObject && video.srcObject.getTracks().some(function (t) { return t.readyState === "live"; });
-        if (!scanning || !hasLiveTrack) {
-          startCamera(true);
-        } else {
-          applyContinuousFocus(video);
-        }
+        if (!scanning || !hasLiveTrack) startCamera(true);
       }, 350);
     }
 
