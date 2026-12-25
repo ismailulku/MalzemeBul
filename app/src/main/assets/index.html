@@ -274,7 +274,6 @@
       display: block;
       transform: scale(var(--cam-zoom, 1));
       transform-origin: center center;
-      transition: transform 0.2s ease;
     }
 
     .laser {
@@ -519,7 +518,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.0</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.1</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -556,8 +555,6 @@
     var DB_NAME = "MalzemeBulDB";
     var STORE = "items";
     var CAMERA_TIMEOUT_SEC = 15;
-    var TARGET_ZOOM = 2.5;
-    var FALLBACK_CSS_ZOOM = 1.35;
     var COPY_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
     var items = [];
@@ -895,7 +892,7 @@
     };
 
     function createFastReader() {
-      return new ZXing.BrowserMultiFormatReader(null, 40);
+      return new ZXing.BrowserMultiFormatReader(null, 35);
     }
 
     function sanitizeBarcodeReading(rawCode) {
@@ -924,31 +921,20 @@
       window.search();
     }
 
-    async function applyInitialZoom(video) {
+    async function applyContinuousFocus(video) {
       var statusEl = document.getElementById("scanStatus");
-      var appliedHardwareZoom = null;
+      document.documentElement.style.setProperty("--cam-zoom", "1");
       try {
         var stream = video && video.srcObject;
         var track = stream && stream.getVideoTracks && stream.getVideoTracks()[0];
         if (track && typeof track.getCapabilities === "function" && typeof track.applyConstraints === "function") {
           var caps = track.getCapabilities();
-          if (caps && caps.zoom) {
-            var minZ = typeof caps.zoom.min === "number" ? caps.zoom.min : 1;
-            var maxZ = typeof caps.zoom.max === "number" ? caps.zoom.max : minZ;
-            var desired = Math.max(minZ, Math.min(maxZ, TARGET_ZOOM));
-            await track.applyConstraints({ advanced: [{ zoom: desired }] });
-            appliedHardwareZoom = desired;
+          if (caps && Array.isArray(caps.focusMode) && caps.focusMode.indexOf("continuous") >= 0) {
+            await track.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
           }
         }
       } catch (_) {}
-
-      if (appliedHardwareZoom !== null) {
-        document.documentElement.style.setProperty("--cam-zoom", "1");
-        if (statusEl) statusEl.textContent = "Kamera hazır (" + appliedHardwareZoom + "x zoom)";
-      } else {
-        document.documentElement.style.setProperty("--cam-zoom", String(FALLBACK_CSS_ZOOM));
-        if (statusEl) statusEl.textContent = "Kamera hazır (" + FALLBACK_CSS_ZOOM + "x dijital yakınlaştırma)";
-      }
+      if (statusEl) statusEl.textContent = "Kamera hazır (net odak / zoom kapalı)";
     }
 
     function startLandscapeAssist(video) {
@@ -960,15 +946,15 @@
         landscapeBusy = true;
         try {
           var vw = video.videoWidth, vh = video.videoHeight;
-          var scale = Math.min(1, 480 / Math.max(vw, vh));
+          var scale = Math.min(1, 640 / Math.max(vw, vh));
           var sw = Math.max(1, Math.floor(vw * scale)), sh = Math.max(1, Math.floor(vh * scale));
           landscapeCanvas.width = sh; landscapeCanvas.height = sw;
           var ctx = landscapeCanvas.getContext("2d");
           ctx.save(); ctx.translate(sh / 2, sw / 2); ctx.rotate(Math.PI / 2); ctx.drawImage(video, -sw / 2, -sh / 2, sw, sh); ctx.restore();
-          var res = await assistReader.decodeFromImageUrl(landscapeCanvas.toDataURL("image/jpeg", 0.62));
+          var res = await assistReader.decodeFromImageUrl(landscapeCanvas.toDataURL("image/jpeg", 0.72));
           if (res && res.getText()) handleCameraCode(res.getText(), "yatay");
         } catch (_) {} finally { landscapeBusy = false; }
-      }, 2400);
+      }, 1800);
     }
 
     async function startCamera(preserveCountdown) {
@@ -1007,10 +993,17 @@
       }, 1000);
 
       try {
-        await codeReader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } } }, video, function (result) {
+        await codeReader.decodeFromConstraints({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            advanced: [{ focusMode: "continuous" }]
+          }
+        }, video, function (result) {
           if (scanning && result) handleCameraCode(result.getText(), "kamera");
         });
-        await applyInitialZoom(video);
+        await applyContinuousFocus(video);
         startLandscapeAssist(video);
       } catch (e) {
         stopCamera(true);
@@ -1043,7 +1036,7 @@
         if (!scanning || !hasLiveTrack) {
           startCamera(true);
         } else {
-          applyInitialZoom(video);
+          applyContinuousFocus(video);
         }
       }, 350);
     }
