@@ -404,6 +404,34 @@
     .icon-copy-btn svg { width: 20px; height: 20px; }
     .toast { text-align: center; font-size: 0.88rem; color: #a7f3d0; margin-top: 10px; min-height: 20px; }
 
+    /* Yatay mod: barlar solda, kamera ve sonuç sağda */
+    @media (orientation: landscape) and (min-width: 640px) {
+      main {
+        max-width: 1080px;
+        display: grid;
+        grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+        grid-template-areas:
+          "header right"
+          "search right"
+          "actions right";
+        align-items: start;
+        gap: 14px;
+      }
+
+      .header-card { grid-area: header; }
+      .search-card { grid-area: search; }
+      .action-grid { grid-area: actions; }
+
+      .right-pane {
+        grid-area: right;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      video { max-height: 220px; }
+    }
+
     footer {
       text-align: center;
       padding: 12px 16px;
@@ -434,7 +462,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card search-card">
       <div class="search-row">
         <div class="search-wrap">
           <input id="queryInput" type="text" placeholder="Barkod girin, Enter'a basın veya tarayın..." autocomplete="off" onkeydown="handleSearchKey(event)" />
@@ -470,18 +498,20 @@
       </button>
     </div>
 
-    <div id="timerPill" class="timer-pill"><span id="timerText">Kamera 15 sn içinde kapanacak (15...)</span></div>
-    <div id="scannerBox" class="scanner-box"><video id="video" playsinline muted></video><div class="laser"></div></div>
-    <div id="scanStatus" class="status"></div>
+    <div class="right-pane">
+      <div id="timerPill" class="timer-pill"><span id="timerText">Kamera 15 sn içinde kapanacak (15...)</span></div>
+      <div id="scannerBox" class="scanner-box"><video id="video" playsinline muted></video><div class="laser"></div></div>
+      <div id="scanStatus" class="status"></div>
 
-    <section class="card">
-      <div id="resultsStatus" class="status">Sonuçlar burada görünür.</div>
-      <div id="results"></div>
-      <div id="toast" class="toast"></div>
-    </section>
+      <section class="card results-card">
+        <div id="resultsStatus" class="status">Sonuçlar burada görünür.</div>
+        <div id="results"></div>
+        <div id="toast" class="toast"></div>
+      </section>
+    </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.4</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.5</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
