@@ -519,7 +519,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.8</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.9</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -556,8 +556,8 @@
     var DB_NAME = "MalzemeBulDB";
     var STORE = "items";
     var CAMERA_TIMEOUT_SEC = 15;
-    var TARGET_ZOOM = 2;
-    var FALLBACK_CSS_ZOOM = 1.35;
+    var TARGET_ZOOM = 4;
+    var FALLBACK_CSS_ZOOM = 2.7;
     var COPY_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
     var items = [];
@@ -572,6 +572,33 @@
     var recognition = null;
     var listening = false;
     var landscapeCanvas = null;
+    var audioCtx = null;
+
+    function playSuccessBeep() {
+      try {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        var now = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(1046.5, now);
+        osc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.09);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } catch (_) {}
+    }
 
     function getModal() { return document.getElementById("settingsModal"); }
 
@@ -839,6 +866,7 @@
       if (!scanning || !rawCode) return;
       var checked = sanitizeBarcodeReading(rawCode);
       if (!checked) return;
+      playSuccessBeep();
       document.getElementById("queryInput").value = checked.code;
       document.getElementById("scanStatus").textContent = (checked.matched ? "Eşleşen barkod (" : "Okunan barkod (") + sourceLabel + "): " + checked.code;
       userRequestedCamera = false;
@@ -1017,6 +1045,7 @@
               candidates.push(code);
               var found = findMatchingItemFromRawText(code);
               if (found) {
+                playSuccessBeep();
                 document.getElementById("queryInput").value = found.item.ean || found.item.matNo;
                 document.getElementById("scanStatus").textContent = "Listede eşleşen barkod bulundu: " + document.getElementById("queryInput").value + " (" + angles[a] + "°)";
                 window.search(); return;
@@ -1026,6 +1055,7 @@
         }
         if (candidates.length) {
           var checked = sanitizeBarcodeReading(candidates[0]);
+          playSuccessBeep();
           document.getElementById("queryInput").value = checked ? checked.code : candidates[0];
           document.getElementById("scanStatus").textContent = "Okunan kod (listede tam eşleşme yok): " + document.getElementById("queryInput").value;
           window.search();
