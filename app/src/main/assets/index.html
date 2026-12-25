@@ -511,7 +511,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.5</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.6</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -553,6 +553,8 @@
     var items = [];
     var codeReader = null;
     var scanning = false;
+    var userRequestedCamera = false;
+    var orientationRecoverTimer = null;
     var countdownTimer = null;
     var landscapeTimer = null;
     var landscapeBusy = false;
@@ -795,8 +797,13 @@
     }
 
     window.toggleCamera = function () {
-      if (scanning) stopCamera();
-      else startCamera();
+      if (scanning || userRequestedCamera) {
+        userRequestedCamera = false;
+        stopCamera();
+      } else {
+        userRequestedCamera = true;
+        startCamera();
+      }
     };
 
     function createFastReader() {
@@ -824,6 +831,7 @@
       if (!checked) return;
       document.getElementById("queryInput").value = checked.code;
       document.getElementById("scanStatus").textContent = (checked.matched ? "Eşleşen barkod (" : "Okunan barkod (") + sourceLabel + "): " + checked.code;
+      userRequestedCamera = false;
       stopCamera();
       window.search();
     }
@@ -848,7 +856,7 @@
       }, 3200);
     }
 
-    async function startCamera() {
+    async function startCamera(preserveCountdown) {
       var statusEl = document.getElementById("scanStatus");
       var scannerBox = document.getElementById("scannerBox");
       var timerPill = document.getElementById("timerPill");
@@ -861,20 +869,25 @@
         statusEl.textContent = "Bu ekran kameraya erişim desteklemiyor.";
         return;
       }
-      stopCamera();
+      stopCamera(true);
       codeReader = createFastReader();
       var video = document.getElementById("video");
       scannerBox.classList.add("active");
       scanning = true;
       setCameraButtonContent(true);
-      remainingSec = CAMERA_TIMEOUT_SEC;
+      if (!preserveCountdown) remainingSec = CAMERA_TIMEOUT_SEC;
       timerText.textContent = "Kamera " + remainingSec + " sn içinde kapanacak (" + remainingSec + "...)";
       timerPill.classList.add("active");
-      statusEl.textContent = "Kamera açılıyor...";
+      statusEl.textContent = preserveCountdown ? "Yön değişti, kamera sürdürülüyor..." : "Kamera açılıyor...";
 
       countdownTimer = setInterval(function () {
         remainingSec -= 1;
-        if (remainingSec <= 0) { stopCamera(); statusEl.textContent = CAMERA_TIMEOUT_SEC + " saniye doldu, kamera kapatıldı."; return; }
+        if (remainingSec <= 0) {
+          userRequestedCamera = false;
+          stopCamera();
+          statusEl.textContent = CAMERA_TIMEOUT_SEC + " saniye doldu, kamera kapatıldı.";
+          return;
+        }
         timerText.textContent = "Kamera " + remainingSec + " sn içinde kapanacak (" + remainingSec + "...)";
       }, 1000);
 
@@ -884,12 +897,13 @@
         });
         startLandscapeAssist(video);
       } catch (e) {
-        stopCamera();
+        stopCamera(true);
         statusEl.textContent = "Kamera açılamadı: " + ((e && e.message) || "İzin veya WebView ayarı gerekli.");
       }
     }
 
-    function stopCamera() {
+    function stopCamera(keepIntent) {
+      if (!keepIntent) userRequestedCamera = false;
       scanning = false; landscapeBusy = false;
       clearInterval(countdownTimer); clearInterval(landscapeTimer);
       countdownTimer = null; landscapeTimer = null;
@@ -901,6 +915,18 @@
       if (video && video.srcObject) { try { video.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} video.srcObject = null; }
       if (scannerBox) scannerBox.classList.remove("active");
       setCameraButtonContent(false);
+    }
+
+    function recoverCameraOnOrientationChange() {
+      if (!userRequestedCamera) return;
+      clearTimeout(orientationRecoverTimer);
+      orientationRecoverTimer = setTimeout(function () {
+        var video = document.getElementById("video");
+        var hasLiveTrack = video && video.srcObject && video.srcObject.getTracks().some(function (t) { return t.readyState === "live"; });
+        if (!scanning || !hasLiveTrack) {
+          startCamera(true);
+        }
+      }, 350);
     }
 
     function loadBitmap(file) {
@@ -969,6 +995,16 @@
         document.getElementById("scanStatus").textContent = "Görsel açılamadı.";
       } finally { event.target.value = ""; }
     };
+
+    window.addEventListener("orientationchange", recoverCameraOnOrientationChange);
+    window.addEventListener("resize", recoverCameraOnOrientationChange);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && scanning) {
+        stopCamera(true);
+      } else if (!document.hidden && userRequestedCamera && !scanning) {
+        recoverCameraOnOrientationChange();
+      }
+    });
 
     document.addEventListener("DOMContentLoaded", async function () {
       var settingsModal = getModal();
