@@ -519,7 +519,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.9</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.0</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -556,8 +556,8 @@
     var DB_NAME = "MalzemeBulDB";
     var STORE = "items";
     var CAMERA_TIMEOUT_SEC = 15;
-    var TARGET_ZOOM = 4;
-    var FALLBACK_CSS_ZOOM = 2.7;
+    var TARGET_ZOOM = 2.5;
+    var FALLBACK_CSS_ZOOM = 1.35;
     var COPY_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
     var items = [];
@@ -574,29 +574,75 @@
     var landscapeCanvas = null;
     var audioCtx = null;
 
-    function playSuccessBeep() {
+    function getAudioContext() {
+      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    }
+
+    function playMatchTone() {
       try {
-        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(function () {});
-        }
-        var now = audioCtx.currentTime;
-        var osc = audioCtx.createOscillator();
-        var gain = audioCtx.createGain();
+        var ctx = getAudioContext();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+
+        var notes = [
+          { freq: 1174.66, start: 0, dur: 0.085, peak: 0.24 },
+          { freq: 1567.98, start: 0.085, dur: 0.14, peak: 0.28 }
+        ];
+
+        notes.forEach(function (n) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+          gain.gain.setValueAtTime(0.001, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(n.peak, now + n.start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.01);
+        });
+      } catch (_) {}
+    }
+
+    function playNoMatchDong() {
+      try {
+        var ctx = getAudioContext();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+
+        var osc = ctx.createOscillator();
+        var sub = ctx.createOscillator();
+        var gain = ctx.createGain();
+
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(1046.5, now);
-        osc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.09);
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(155, now + 0.28);
+
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(120, now);
+        sub.frequency.exponentialRampToValueAtTime(82, now + 0.3);
 
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.22, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.32, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
 
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        sub.connect(gain);
+        gain.connect(ctx.destination);
+
         osc.start(now);
-        osc.stop(now + 0.17);
+        sub.start(now);
+        osc.stop(now + 0.35);
+        sub.stop(now + 0.35);
       } catch (_) {}
     }
 
@@ -809,6 +855,11 @@
           if (matches.length >= 100) break;
         }
       }
+      if (matches.length > 0) {
+        playMatchTone();
+      } else {
+        playNoMatchDong();
+      }
       status.innerHTML = matches.length
         ? '<span class="result-badge">✓ ' + (matches.length === 100 ? "İlk 100" : matches.length) + " Eşleşme Bulundu</span>"
         : "Eşleşme bulunamadı.";
@@ -844,7 +895,7 @@
     };
 
     function createFastReader() {
-      return new ZXing.BrowserMultiFormatReader(null, 60);
+      return new ZXing.BrowserMultiFormatReader(null, 40);
     }
 
     function sanitizeBarcodeReading(rawCode) {
@@ -866,7 +917,6 @@
       if (!scanning || !rawCode) return;
       var checked = sanitizeBarcodeReading(rawCode);
       if (!checked) return;
-      playSuccessBeep();
       document.getElementById("queryInput").value = checked.code;
       document.getElementById("scanStatus").textContent = (checked.matched ? "Eşleşen barkod (" : "Okunan barkod (") + sourceLabel + "): " + checked.code;
       userRequestedCamera = false;
@@ -918,7 +968,7 @@
           var res = await assistReader.decodeFromImageUrl(landscapeCanvas.toDataURL("image/jpeg", 0.62));
           if (res && res.getText()) handleCameraCode(res.getText(), "yatay");
         } catch (_) {} finally { landscapeBusy = false; }
-      }, 3200);
+      }, 2400);
     }
 
     async function startCamera(preserveCountdown) {
@@ -1045,7 +1095,6 @@
               candidates.push(code);
               var found = findMatchingItemFromRawText(code);
               if (found) {
-                playSuccessBeep();
                 document.getElementById("queryInput").value = found.item.ean || found.item.matNo;
                 document.getElementById("scanStatus").textContent = "Listede eşleşen barkod bulundu: " + document.getElementById("queryInput").value + " (" + angles[a] + "°)";
                 window.search(); return;
@@ -1055,7 +1104,6 @@
         }
         if (candidates.length) {
           var checked = sanitizeBarcodeReading(candidates[0]);
-          playSuccessBeep();
           document.getElementById("queryInput").value = checked ? checked.code : candidates[0];
           document.getElementById("scanStatus").textContent = "Okunan kod (listede tam eşleşme yok): " + document.getElementById("queryInput").value;
           window.search();
