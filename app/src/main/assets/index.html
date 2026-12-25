@@ -18,6 +18,7 @@
       --accent: #22d3ee;
       --laser: #ef4444;
       --surface: rgba(4, 19, 29, 0.84);
+      --cam-zoom: 1;
     }
 
     body[data-theme="indigo"] {
@@ -266,7 +267,15 @@
     }
 
     .scanner-box.active { display: block; }
-    video { width: 100%; max-height: 270px; object-fit: cover; display: block; }
+    video {
+      width: 100%;
+      max-height: 270px;
+      object-fit: cover;
+      display: block;
+      transform: scale(var(--cam-zoom, 1));
+      transform-origin: center center;
+      transition: transform 0.2s ease;
+    }
 
     .laser {
       position: absolute;
@@ -404,7 +413,6 @@
     .icon-copy-btn svg { width: 20px; height: 20px; }
     .toast { text-align: center; font-size: 0.88rem; color: #a7f3d0; margin-top: 10px; min-height: 20px; }
 
-    /* Yatay mod: barlar solda, kamera ve sonuç sağda */
     @media (orientation: landscape) and (min-width: 640px) {
       main {
         max-width: 1080px;
@@ -511,7 +519,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.6</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v4.8</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -548,6 +556,8 @@
     var DB_NAME = "MalzemeBulDB";
     var STORE = "items";
     var CAMERA_TIMEOUT_SEC = 15;
+    var TARGET_ZOOM = 2;
+    var FALLBACK_CSS_ZOOM = 1.35;
     var COPY_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
     var items = [];
@@ -836,6 +846,33 @@
       window.search();
     }
 
+    async function applyInitialZoom(video) {
+      var statusEl = document.getElementById("scanStatus");
+      var appliedHardwareZoom = null;
+      try {
+        var stream = video && video.srcObject;
+        var track = stream && stream.getVideoTracks && stream.getVideoTracks()[0];
+        if (track && typeof track.getCapabilities === "function" && typeof track.applyConstraints === "function") {
+          var caps = track.getCapabilities();
+          if (caps && caps.zoom) {
+            var minZ = typeof caps.zoom.min === "number" ? caps.zoom.min : 1;
+            var maxZ = typeof caps.zoom.max === "number" ? caps.zoom.max : minZ;
+            var desired = Math.max(minZ, Math.min(maxZ, TARGET_ZOOM));
+            await track.applyConstraints({ advanced: [{ zoom: desired }] });
+            appliedHardwareZoom = desired;
+          }
+        }
+      } catch (_) {}
+
+      if (appliedHardwareZoom !== null) {
+        document.documentElement.style.setProperty("--cam-zoom", "1");
+        if (statusEl) statusEl.textContent = "Kamera hazır (" + appliedHardwareZoom + "x zoom)";
+      } else {
+        document.documentElement.style.setProperty("--cam-zoom", String(FALLBACK_CSS_ZOOM));
+        if (statusEl) statusEl.textContent = "Kamera hazır (" + FALLBACK_CSS_ZOOM + "x dijital yakınlaştırma)";
+      }
+    }
+
     function startLandscapeAssist(video) {
       clearInterval(landscapeTimer);
       if (!landscapeCanvas) landscapeCanvas = document.createElement("canvas");
@@ -895,6 +932,7 @@
         await codeReader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } } }, video, function (result) {
           if (scanning && result) handleCameraCode(result.getText(), "kamera");
         });
+        await applyInitialZoom(video);
         startLandscapeAssist(video);
       } catch (e) {
         stopCamera(true);
@@ -907,6 +945,7 @@
       scanning = false; landscapeBusy = false;
       clearInterval(countdownTimer); clearInterval(landscapeTimer);
       countdownTimer = null; landscapeTimer = null;
+      document.documentElement.style.setProperty("--cam-zoom", "1");
       var timerPill = document.getElementById("timerPill");
       var scannerBox = document.getElementById("scannerBox");
       if (timerPill) timerPill.classList.remove("active");
@@ -925,6 +964,8 @@
         var hasLiveTrack = video && video.srcObject && video.srcObject.getTracks().some(function (t) { return t.readyState === "live"; });
         if (!scanning || !hasLiveTrack) {
           startCamera(true);
+        } else {
+          applyInitialZoom(video);
         }
       }, 350);
     }
