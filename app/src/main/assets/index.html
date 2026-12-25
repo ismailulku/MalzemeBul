@@ -518,7 +518,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.2</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.3</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -641,6 +641,25 @@
         osc.stop(now + 0.35);
         sub.stop(now + 0.35);
       } catch (_) {}
+    }
+
+    function createElectronicsHints() {
+      if (!window.ZXing || !ZXing.DecodeHintType || !ZXing.BarcodeFormat) return null;
+      var formats = [
+        ZXing.BarcodeFormat.EAN_13,
+        ZXing.BarcodeFormat.EAN_8,
+        ZXing.BarcodeFormat.UPC_A,
+        ZXing.BarcodeFormat.UPC_E,
+        ZXing.BarcodeFormat.CODE_128,
+        ZXing.BarcodeFormat.CODE_39,
+        ZXing.BarcodeFormat.ITF,
+        ZXing.BarcodeFormat.QR_CODE,
+        ZXing.BarcodeFormat.DATA_MATRIX
+      ].filter(function (f) { return f !== undefined; });
+      var hints = new Map();
+      hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
+      hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+      return hints;
     }
 
     function getModal() { return document.getElementById("settingsModal"); }
@@ -892,7 +911,7 @@
     };
 
     function createFastReader() {
-      return new ZXing.BrowserMultiFormatReader(null, 60);
+      return new ZXing.BrowserMultiFormatReader(createElectronicsHints(), 60);
     }
 
     function sanitizeBarcodeReading(rawCode) {
@@ -924,7 +943,7 @@
     function startLandscapeAssist(video) {
       clearInterval(landscapeTimer);
       if (!landscapeCanvas) landscapeCanvas = document.createElement("canvas");
-      var assistReader = new ZXing.BrowserMultiFormatReader();
+      var assistReader = new ZXing.BrowserMultiFormatReader(createElectronicsHints());
       landscapeTimer = setInterval(async function () {
         if (!scanning || landscapeBusy || !video.videoWidth || !video.videoHeight) return;
         landscapeBusy = true;
@@ -981,7 +1000,7 @@
         await codeReader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } } }, video, function (result) {
           if (scanning && result) handleCameraCode(result.getText(), "kamera");
         });
-        statusEl.textContent = "Kamera hazır (hızlı tarama / zoom kapalı)";
+        statusEl.textContent = "Kamera hazır (elektronik formatlar / zoom kapalı)";
         startLandscapeAssist(video);
       } catch (e) {
         stopCamera(true);
@@ -1049,7 +1068,7 @@
       var file = event.target.files[0];
       if (!file || !window.ZXing) return;
       document.getElementById("scanStatus").textContent = "Görsel döndürülerek ve kırpılarak taranıyor...";
-      var reader = new ZXing.BrowserMultiFormatReader();
+      var reader = new ZXing.BrowserMultiFormatReader(createElectronicsHints());
       var angles = [0, 90, 270, 180];
       var crops = [{ x: 0, y: 0, w: 1, h: 1 }, { x: 0.05, y: 0.25, w: 0.9, h: 0.5 }, { x: 0, y: 0, w: 1, h: 0.55 }, { x: 0, y: 0.45, w: 1, h: 0.55 }];
       try {
