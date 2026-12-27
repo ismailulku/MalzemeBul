@@ -547,7 +547,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.8</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v6.0</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -630,9 +630,8 @@
     }
 
     function playPartial(dest, startTime, freq, endFreq, type, dur, peak, attack) {
-      var ctx = audioCtx;
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, startTime);
       if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + dur);
@@ -647,7 +646,6 @@
       osc.stop(startTime + dur + 0.02);
     }
 
-    // Eşleşme 2: Tok Çift Klik
     function playMatchTone() {
       try {
         var bus = getAudioBus();
@@ -662,7 +660,6 @@
       } catch (_) {}
     }
 
-    // Bulunamadı 2: Ağır Çan Dong
     function playNoMatchDong() {
       try {
         var bus = getAudioBus();
@@ -679,7 +676,6 @@
       } catch (_) {}
     }
 
-    // Eşleşme bulunamadığında güçlü uyarı titreşimi + AndroidBridge fallback
     function vibrateNoMatch() {
       var triggered = false;
       try {
@@ -697,8 +693,7 @@
       try {
         if (navigator && typeof navigator.vibrate === "function") {
           navigator.vibrate(0);
-          var ok = navigator.vibrate([180, 70, 220, 70, 260]);
-          if (ok) triggered = true;
+          if (navigator.vibrate([180, 70, 220, 70, 260])) triggered = true;
         }
       } catch (_) {}
 
@@ -927,29 +922,23 @@
       var matches = [];
 
       if (isFiveDigitMatQuery) {
-        for (var i = 0; i < items.length; i++) {
-          var it = items[i];
-          var matDigits = String(it.matNo || "").replace(/\s+/g, "").toLowerCase();
+        for (var i = 0; i < items.length && matches.length < 100; i++) {
+          var matDigits = String(items[i].matNo || "").replace(/\s+/g, "").toLowerCase();
           if (matDigits.length >= 5 && matDigits.endsWith(q)) {
-            matches.push({ item: it, reverseMode: true });
-            if (matches.length >= 100) break;
+            matches.push({ item: items[i], reverseMode: true });
           }
         }
       }
 
       if (!matches.length) {
-        for (var j = 0; j < items.length; j++) {
+        for (var j = 0; j < items.length && matches.length < 100; j++) {
           var row = items[j];
           var eanL = row.ean.toLowerCase();
           var matL = row.matNo.toLowerCase();
-          var descL = row.desc.toLowerCase();
-          var matMatch = matL.indexOf(q) >= 0;
           var eanMatch = eanL.indexOf(q) >= 0;
-          var descMatch = descL.indexOf(q) >= 0;
-          if (eanMatch || matMatch || descMatch) {
-            var isReverse = matMatch && !eanMatch && /^\d{3,}$/.test(q);
-            matches.push({ item: row, reverseMode: isReverse });
-            if (matches.length >= 100) break;
+          var matMatch = matL.indexOf(q) >= 0;
+          if (eanMatch || matMatch || row.desc.toLowerCase().indexOf(q) >= 0) {
+            matches.push({ item: row, reverseMode: matMatch && !eanMatch && /^\d{3,}$/.test(q) });
           }
         }
       }
@@ -958,10 +947,7 @@
         playMatchTone();
       } else {
         playNoMatchDong();
-        var vibOk = vibrateNoMatch();
-        if (!vibOk) {
-          showToast("Titreşim API desteklenmiyor veya kapalı");
-        }
+        if (!vibrateNoMatch()) showToast("Titreşim API desteklenmiyor veya kapalı");
       }
 
       var anyReverse = matches.some(function (m) { return m.reverseMode; });
@@ -1103,7 +1089,7 @@
         await codeReader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } } }, video, function (result) {
           if (scanning && result) handleCameraCode(result.getText(), "kamera");
         });
-        statusEl.textContent = "Kamera hazır (hızlı formatlar / zoom kapalı)";
+        statusEl.textContent = "Kamera hazır";
         startLandscapeAssist(video);
       } catch (e) {
         stopCamera(true);
