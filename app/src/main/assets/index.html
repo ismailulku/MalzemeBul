@@ -364,6 +364,13 @@
       box-shadow: 0 0 18px rgba(16, 185, 129, 0.18);
     }
 
+    .result-badge.reverse {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
+    }
+
     .result-card {
       position: relative;
       overflow: hidden;
@@ -387,6 +394,16 @@
       box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
     }
 
+    .result-card.reverse-mode {
+      background: linear-gradient(160deg, rgba(66, 38, 16, 0.94), rgba(29, 17, 10, 0.97));
+      border-color: rgba(251, 191, 36, 0.46);
+    }
+
+    .result-card.reverse-mode::before {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 55%, #34d399 100%);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+    }
+
     .mat-box {
       display: flex;
       align-items: center;
@@ -400,11 +417,25 @@
       margin-bottom: 14px;
     }
 
+    .result-card.reverse-mode .mat-box {
+      background: rgba(26, 15, 7, 0.9);
+      border-color: rgba(251, 191, 36, 0.72);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.28), inset 0 0 14px rgba(251, 191, 36, 0.12);
+    }
+
     .field-label { font-size: 0.78rem; letter-spacing: 0.9px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
     .mat-value { font-size: 1.5rem; font-weight: 900; color: #ffffff; margin-top: 4px; word-break: break-all; letter-spacing: 0.3px; }
     .desc-box { font-size: 1.24rem; line-height: 1.32; font-weight: 800; color: #f8e8c8; padding: 4px 2px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.22); margin-bottom: 14px; }
     .barcode-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .barcode-value { font-size: 1.18rem; font-weight: 800; color: #f1f5f9; margin-top: 3px; word-break: break-all; }
+
+    .result-card.reverse-mode .barcode-row {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(6, 36, 32, 0.82);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
     .barcode-visual { background: #e2e8f0; color: #0f172a; padding: 6px 10px; border-radius: 8px; font-family: monospace; font-size: 0.72rem; letter-spacing: 2px; text-align: center; line-height: 1.25; }
     .icon-copy-btn { width: 46px; height: 46px; padding: 0; border-radius: 13px; background: rgba(15, 42, 54, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1; flex-shrink: 0; }
     .icon-copy-btn svg { width: 20px; height: 20px; }
@@ -470,7 +501,7 @@
     <section class="card search-card">
       <div class="search-row">
         <div class="search-wrap">
-          <input id="queryInput" type="text" placeholder="Barkod girin, Enter'a basın veya tarayın..." autocomplete="off" onkeydown="handleSearchKey(event)" />
+          <input id="queryInput" type="text" placeholder="Barkod, malzeme no veya son 5 hane..." autocomplete="off" onkeydown="handleSearchKey(event)" />
           <button id="micBtn" class="wave-btn" type="button" title="Sesle ara" aria-label="Sesle ara" onclick="toggleVoiceSearch()">
             <span class="wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           </button>
@@ -516,7 +547,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.7</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.8</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -891,14 +922,38 @@
         status.textContent = items.length ? "Toplam " + items.length.toLocaleString("tr-TR") + " kayıt hazır." : "Arama için metin girin veya barkod tarayın.";
         return;
       }
+
+      var isFiveDigitMatQuery = /^\d{5}$/.test(q);
       var matches = [];
-      for (var i = 0; i < items.length; i++) {
-        var it = items[i];
-        if (it.ean.toLowerCase().indexOf(q) >= 0 || it.matNo.toLowerCase().indexOf(q) >= 0 || it.desc.toLowerCase().indexOf(q) >= 0) {
-          matches.push(it);
-          if (matches.length >= 100) break;
+
+      if (isFiveDigitMatQuery) {
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var matDigits = String(it.matNo || "").replace(/\s+/g, "").toLowerCase();
+          if (matDigits.length >= 5 && matDigits.endsWith(q)) {
+            matches.push({ item: it, reverseMode: true });
+            if (matches.length >= 100) break;
+          }
         }
       }
+
+      if (!matches.length) {
+        for (var j = 0; j < items.length; j++) {
+          var row = items[j];
+          var eanL = row.ean.toLowerCase();
+          var matL = row.matNo.toLowerCase();
+          var descL = row.desc.toLowerCase();
+          var matMatch = matL.indexOf(q) >= 0;
+          var eanMatch = eanL.indexOf(q) >= 0;
+          var descMatch = descL.indexOf(q) >= 0;
+          if (eanMatch || matMatch || descMatch) {
+            var isReverse = matMatch && !eanMatch && /^\d{3,}$/.test(q);
+            matches.push({ item: row, reverseMode: isReverse });
+            if (matches.length >= 100) break;
+          }
+        }
+      }
+
       if (matches.length > 0) {
         playMatchTone();
       } else {
@@ -908,18 +963,34 @@
           showToast("Titreşim API desteklenmiyor veya kapalı");
         }
       }
+
+      var anyReverse = matches.some(function (m) { return m.reverseMode; });
+      var countLabel = matches.length === 100 ? "İlk 100" : matches.length;
       status.innerHTML = matches.length
-        ? '<span class="result-badge">✓ ' + (matches.length === 100 ? "İlk 100" : matches.length) + " Eşleşme Bulundu</span>"
+        ? '<span class="result-badge' + (anyReverse ? " reverse" : "") + '">✓ ' + countLabel + ' Eşleşme' + (anyReverse ? " · ⇄ Malzeme → Barkod" : " Bulundu") + "</span>"
         : "Eşleşme bulunamadı.";
 
-      box.innerHTML = matches.map(function (m) {
-        return '<div class="result-card">' +
-          '<div class="mat-box"><div><div class="field-label">MALZEME NO:</div><div class="mat-value">' + escapeHtml(m.matNo || "-") + '</div></div>' +
-          '<button class="icon-copy-btn" type="button" onclick="copyText(\'' + escapeJs(m.matNo) + '\', \'Malzeme No\')">' + COPY_ICON_SVG + '</button></div>' +
+      box.innerHTML = matches.map(function (entry) {
+        var m = entry.item;
+        var isRev = entry.reverseMode;
+        var topBlock = isRev
+          ? '<div class="mat-box"><div><div class="field-label">BARKOD (SON 5 HANE EŞLEŞTİ):</div><div class="mat-value">' + escapeHtml(m.ean || "-") + '</div></div>' +
+            '<button class="icon-copy-btn" type="button" onclick="copyText(\'' + escapeJs(m.ean) + '\', \'Barkod\')">' + COPY_ICON_SVG + '</button></div>'
+          : '<div class="mat-box"><div><div class="field-label">MALZEME NO:</div><div class="mat-value">' + escapeHtml(m.matNo || "-") + '</div></div>' +
+            '<button class="icon-copy-btn" type="button" onclick="copyText(\'' + escapeJs(m.matNo) + '\', \'Malzeme No\')">' + COPY_ICON_SVG + '</button></div>';
+
+        var bottomBlock = isRev
+          ? '<div class="barcode-row"><div><div class="field-label">Malzeme No:</div><div class="barcode-value">' + escapeHtml(m.matNo || "-") + '</div></div>' +
+            '<div class="barcode-visual">||| || ||| | |||<br/>' + escapeHtml(m.ean || "") + '</div>' +
+            '<button class="icon-copy-btn" type="button" onclick="copyText(\'' + escapeJs(m.matNo) + '\', \'Malzeme No\')">' + COPY_ICON_SVG + '</button></div>'
+          : '<div class="barcode-row"><div><div class="field-label">Barkod:</div><div class="barcode-value">' + escapeHtml(m.ean || "-") + '</div></div>' +
+            '<div class="barcode-visual">||| || ||| | |||<br/>' + escapeHtml(m.ean || "") + '</div>' +
+            '<button class="icon-copy-btn" type="button" onclick="copyText(\'' + escapeJs(m.ean) + '\', \'Barkod\')">' + COPY_ICON_SVG + '</button></div>';
+
+        return '<div class="result-card' + (isRev ? " reverse-mode" : "") + '">' +
+          topBlock +
           '<div class="desc-box">' + escapeHtml(m.desc || "Açıklama yok") + '</div>' +
-          '<div class="barcode-row"><div><div class="field-label">Barkod:</div><div class="barcode-value">' + escapeHtml(m.ean || "-") + '</div></div>' +
-          '<div class="barcode-visual">||| || ||| | |||<br/>' + escapeHtml(m.ean || "") + '</div>' +
-          '<button class="icon-copy-btn" type="button" onclick="copyText(\'' + escapeJs(m.ean) + '\', \'Barkod\')">' + COPY_ICON_SVG + '</button></div>' +
+          bottomBlock +
         '</div>';
       }).join("");
     };
