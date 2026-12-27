@@ -210,8 +210,6 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
       padding: 2px 0;
-      background: transparent;
-      border: none;
     }
 
     .action-grid .action-btn {
@@ -518,7 +516,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.4</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.5</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -556,6 +554,8 @@
     var STORE = "items";
     var CAMERA_TIMEOUT_SEC = 15;
     var COPY_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    var CAM_OPEN_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg><span>Kapat</span>';
+    var CAM_CLOSED_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4l-1.6 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.4L15 4H9zm3 4.5A4.5 4.5 0 1 1 7.5 13 4.5 4.5 0 0 1 12 8.5zm0 2.3A2.2 2.2 0 1 0 14.2 13 2.2 2.2 0 0 0 12 10.8z"/></svg><span>Kamera</span>';
 
     var items = [];
     var codeReader = null;
@@ -570,76 +570,81 @@
     var listening = false;
     var landscapeCanvas = null;
     var audioCtx = null;
+    var audioCompressor = null;
 
-    function getAudioContext() {
-      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return null;
-      if (!audioCtx) audioCtx = new AudioContextClass();
+    function getAudioBus() {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
       if (audioCtx.state === "suspended") {
         audioCtx.resume().catch(function () {});
       }
-      return audioCtx;
+      if (!audioCompressor) {
+        var now = audioCtx.currentTime;
+        var comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-14, now);
+        comp.knee.setValueAtTime(18, now);
+        comp.ratio.setValueAtTime(6, now);
+        comp.attack.setValueAtTime(0.003, now);
+        comp.release.setValueAtTime(0.18, now);
+
+        var out = audioCtx.createGain();
+        out.gain.setValueAtTime(1.65, now);
+
+        comp.connect(out);
+        out.connect(audioCtx.destination);
+        audioCompressor = comp;
+      }
+      return { ctx: audioCtx, dest: audioCompressor };
     }
 
+    function playPartial(dest, startTime, freq, endFreq, type, dur, peak, attack) {
+      var ctx = audioCtx;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + dur);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(peak, startTime + (attack || 0.006));
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start(startTime);
+      osc.stop(startTime + dur + 0.02);
+    }
+
+    // Eşleşme 2: Tok Çift Klik
     function playMatchTone() {
       try {
-        var ctx = getAudioContext();
-        if (!ctx) return;
-        var now = ctx.currentTime;
-
-        var notes = [
-          { freq: 1174.66, start: 0, dur: 0.085, peak: 0.24 },
-          { freq: 1567.98, start: 0.085, dur: 0.14, peak: 0.28 }
-        ];
-
-        notes.forEach(function (n) {
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(n.freq, now + n.start);
-
-          gain.gain.setValueAtTime(0.001, now + n.start);
-          gain.gain.exponentialRampToValueAtTime(n.peak, now + n.start + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + n.start);
-          osc.stop(now + n.start + n.dur + 0.01);
+        var bus = getAudioBus();
+        if (!bus) return;
+        [0, 0.08].forEach(function (offset, idx) {
+          var t = bus.ctx.currentTime + offset;
+          var base = idx === 0 ? 1040 : 1380;
+          playPartial(bus.dest, t, base, null, "triangle", 0.062, 0.36, 0.004);
+          playPartial(bus.dest, t, base * 2, null, "sine", 0.062, 0.16, 0.004);
+          playPartial(bus.dest, t, base * 0.5, null, "sine", 0.062, 0.22, 0.004);
         });
       } catch (_) {}
     }
 
+    // Bulunamadı 2: Ağır Çan Dong
     function playNoMatchDong() {
       try {
-        var ctx = getAudioContext();
-        if (!ctx) return;
-        var now = ctx.currentTime;
-
-        var osc = ctx.createOscillator();
-        var sub = ctx.createOscillator();
-        var gain = ctx.createGain();
-
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(155, now + 0.28);
-
-        sub.type = "sine";
-        sub.frequency.setValueAtTime(120, now);
-        sub.frequency.exponentialRampToValueAtTime(82, now + 0.3);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.32, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-
-        osc.connect(gain);
-        sub.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        sub.start(now);
-        osc.stop(now + 0.35);
-        sub.stop(now + 0.35);
+        var bus = getAudioBus();
+        if (!bus) return;
+        var t = bus.ctx.currentTime;
+        [
+          { f: 110, e: 98, type: "sine", dur: 0.52, peak: 0.48 },
+          { f: 220, e: 202, type: "triangle", dur: 0.54, peak: 0.54 },
+          { f: 440, e: 414, type: "sine", dur: 0.34, peak: 0.26 },
+          { f: 660, e: 622, type: "sine", dur: 0.19, peak: 0.12 }
+        ].forEach(function (n) {
+          playPartial(bus.dest, t, n.f, n.e, n.type, n.dur, n.peak, 0.01);
+        });
       } catch (_) {}
     }
 
@@ -680,10 +685,7 @@
 
     function setCameraButtonContent(isOpen) {
       var scanBtn = document.getElementById("scanBtn");
-      if (!scanBtn) return;
-      scanBtn.innerHTML = isOpen
-        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg><span>Kapat</span>'
-        : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4l-1.6 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.4L15 4H9zm3 4.5A4.5 4.5 0 1 1 7.5 13 4.5 4.5 0 0 1 12 8.5zm0 2.3A2.2 2.2 0 1 0 14.2 13 2.2 2.2 0 0 0 12 10.8z"/></svg><span>Kamera</span>';
+      if (scanBtn) scanBtn.innerHTML = isOpen ? CAM_OPEN_SVG : CAM_CLOSED_SVG;
     }
 
     function updateCountBadge() {
