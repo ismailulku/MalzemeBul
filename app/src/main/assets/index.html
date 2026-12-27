@@ -516,7 +516,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.6</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.7</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -648,13 +648,30 @@
       } catch (_) {}
     }
 
-    // Eşleşme bulunamadığında orta seviye titreşim
+    // Eşleşme bulunamadığında güçlü uyarı titreşimi + AndroidBridge fallback
     function vibrateNoMatch() {
+      var triggered = false;
       try {
-        if (navigator && typeof navigator.vibrate === "function") {
-          navigator.vibrate([70, 50, 140]);
+        if (window.AndroidBridge) {
+          if (typeof window.AndroidBridge.vibrateNoMatch === "function") {
+            window.AndroidBridge.vibrateNoMatch();
+            triggered = true;
+          } else if (typeof window.AndroidBridge.vibrate === "function") {
+            window.AndroidBridge.vibrate(240);
+            triggered = true;
+          }
         }
       } catch (_) {}
+
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate(0);
+          var ok = navigator.vibrate([180, 70, 220, 70, 260]);
+          if (ok) triggered = true;
+        }
+      } catch (_) {}
+
+      return triggered;
     }
 
     function createElectronicsHints(tryHarder) {
@@ -886,7 +903,10 @@
         playMatchTone();
       } else {
         playNoMatchDong();
-        vibrateNoMatch();
+        var vibOk = vibrateNoMatch();
+        if (!vibOk) {
+          showToast("Titreşim API desteklenmiyor veya kapalı");
+        }
       }
       status.innerHTML = matches.length
         ? '<span class="result-badge">✓ ' + (matches.length === 100 ? "İlk 100" : matches.length) + " Eşleşme Bulundu</span>"
