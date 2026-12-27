@@ -239,10 +239,27 @@
     .btn-gal { background: linear-gradient(135deg, #1f536e, #162e46); border: 1.5px solid rgba(125, 211, 252, 0.55); }
     .btn-clr { background: linear-gradient(135deg, #c25938, #7c3522); border: 1.5px solid rgba(253, 186, 116, 0.6); }
 
+    .torch-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 1rem;
+      background: rgba(15, 45, 58, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .torch-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+      border-color: #fef08a;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.55);
+    }
+
     .timer-pill {
       display: none;
       align-items: center;
       justify-content: center;
+      gap: 10px;
       padding: 8px 14px;
       border-radius: 999px;
       background: rgba(245, 158, 11, 0.18);
@@ -272,29 +289,6 @@
       display: block;
       transform: scale(var(--cam-zoom, 1));
       transform-origin: center center;
-    }
-
-    .torch-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 3;
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      background: rgba(4, 19, 29, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #f8fafc;
-      backdrop-filter: blur(6px);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-    }
-
-    .torch-btn.active {
-      background: linear-gradient(135deg, #facc15, #f59e0b);
-      border-color: #fef08a;
-      color: #1f1300;
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.65);
     }
 
     .laser {
@@ -558,12 +552,11 @@
     </div>
 
     <div class="right-pane">
-      <div id="timerPill" class="timer-pill"><span id="timerText">Kamera 15 sn içinde kapanacak (15...)</span></div>
-      <div id="scannerBox" class="scanner-box">
-        <button id="torchBtn" class="torch-btn" type="button" onclick="toggleTorch()" aria-pressed="false">⚡ Flaş</button>
-        <video id="video" playsinline muted></video>
-        <div class="laser"></div>
+      <div id="timerPill" class="timer-pill">
+        <span id="timerText">Kamera 15 sn içinde kapanacak (15...)</span>
+        <button id="torchBtn" class="torch-btn" type="button" title="Flaş" aria-label="Flaş" onclick="toggleTorch()">⚡</button>
       </div>
+      <div id="scannerBox" class="scanner-box"><video id="video" playsinline muted></video><div class="laser"></div></div>
       <div id="scanStatus" class="status"></div>
 
       <section class="card results-card">
@@ -574,7 +567,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v6.0</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v6.1</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -630,6 +623,44 @@
     var landscapeCanvas = null;
     var audioCtx = null;
     var audioCompressor = null;
+
+    function updateTorchButton() {
+      var btn = document.getElementById("torchBtn");
+      if (!btn) return;
+      btn.classList.toggle("active", torchOn);
+      btn.setAttribute("aria-pressed", torchOn ? "true" : "false");
+    }
+
+    function setNativeTorch(enabled) {
+      var desired = Boolean(enabled);
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.setTorch === "function") {
+          window.AndroidBridge.setTorch(desired);
+          torchOn = desired;
+          updateTorchButton();
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    window.toggleTorch = function () {
+      var desired = !torchOn;
+      if (setNativeTorch(desired)) return;
+      try {
+        var video = document.getElementById("video");
+        var stream = video && video.srcObject;
+        var track = stream && stream.getVideoTracks && stream.getVideoTracks()[0];
+        if (track && track.applyConstraints) {
+          track.applyConstraints({ advanced: [{ torch: desired }] }).then(function () {
+            torchOn = desired;
+            updateTorchButton();
+          }).catch(function () {
+            showToast("Bu cihazda flaş kontrolü desteklenmiyor");
+          });
+        }
+      } catch (_) {}
+    };
 
     function getAudioBus() {
       var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -727,52 +758,6 @@
 
       return triggered;
     }
-
-    function updateTorchButton() {
-      var btn = document.getElementById("torchBtn");
-      if (!btn) return;
-      btn.classList.toggle("active", torchOn);
-      btn.setAttribute("aria-pressed", torchOn ? "true" : "false");
-      btn.textContent = torchOn ? "⚡ Flaş Açık" : "⚡ Flaş";
-    }
-
-    async function setTorch(enabled) {
-      var desired = Boolean(enabled);
-      var video = document.getElementById("video");
-      var stream = video && video.srcObject;
-      var track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
-      var applied = false;
-
-      if (track && typeof track.applyConstraints === "function") {
-        try {
-          await track.applyConstraints({ advanced: [{ torch: desired }] });
-          applied = true;
-        } catch (_) {}
-      }
-
-      if (!applied && codeReader && typeof codeReader.setTorch === "function") {
-        try {
-          await codeReader.setTorch(desired);
-          applied = true;
-        } catch (_) {}
-      }
-
-      if (applied || !desired) {
-        torchOn = desired;
-        updateTorchButton();
-        return applied;
-      }
-      return false;
-    }
-
-    window.toggleTorch = async function () {
-      if (!scanning) return;
-      var nextState = !torchOn;
-      var ok = await setTorch(nextState);
-      if (!ok && nextState) {
-        document.getElementById("scanStatus").textContent = "Bu cihazda/WebView'de flaş kontrolü desteklenmiyor.";
-      }
-    };
 
     function createElectronicsHints(tryHarder) {
       if (!window.ZXing || !ZXing.DecodeHintType || !ZXing.BarcodeFormat) return null;
@@ -1136,14 +1121,12 @@
         statusEl.textContent = "Bu ekran kameraya erişim desteklemiyor.";
         return;
       }
-      await stopCamera(true);
+      stopCamera(true);
       codeReader = createFastReader();
       var video = document.getElementById("video");
       document.documentElement.style.setProperty("--cam-zoom", "1");
       scannerBox.classList.add("active");
       scanning = true;
-      torchOn = false;
-      updateTorchButton();
       setCameraButtonContent(true);
       if (!preserveCountdown) remainingSec = CAMERA_TIMEOUT_SEC;
       timerText.textContent = "Kamera " + remainingSec + " sn içinde kapanacak (" + remainingSec + "...)";
@@ -1168,23 +1151,21 @@
         statusEl.textContent = "Kamera hazır";
         startLandscapeAssist(video);
       } catch (e) {
-        await stopCamera(true);
+        stopCamera(true);
         statusEl.textContent = "Kamera açılamadı: " + ((e && e.message) || "İzin veya WebView ayarı gerekli.");
       }
     }
 
-    async function stopCamera(keepIntent) {
+    function stopCamera(keepIntent) {
       if (!keepIntent) userRequestedCamera = false;
       scanning = false; landscapeBusy = false;
+      setNativeTorch(false);
       clearInterval(countdownTimer); clearInterval(landscapeTimer);
       countdownTimer = null; landscapeTimer = null;
       document.documentElement.style.setProperty("--cam-zoom", "1");
       var timerPill = document.getElementById("timerPill");
       var scannerBox = document.getElementById("scannerBox");
       if (timerPill) timerPill.classList.remove("active");
-      try { await setTorch(false); } catch (_) {}
-      torchOn = false;
-      updateTorchButton();
       if (codeReader) { try { codeReader.reset(); } catch (_) {} codeReader = null; }
       var video = document.getElementById("video");
       if (video && video.srcObject) { try { video.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} video.srcObject = null; }
