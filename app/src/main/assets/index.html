@@ -516,7 +516,7 @@
     </div>
   </main>
 
-  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.5</footer>
+  <footer>© İSMAİL ÜLKÜ · MalzemeBul · v5.6</footer>
 
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-panel">
@@ -645,6 +645,15 @@
         ].forEach(function (n) {
           playPartial(bus.dest, t, n.f, n.e, n.type, n.dur, n.peak, 0.01);
         });
+      } catch (_) {}
+    }
+
+    // Eşleşme bulunamadığında orta seviye titreşim
+    function vibrateNoMatch() {
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate([70, 50, 140]);
+        }
       } catch (_) {}
     }
 
@@ -877,6 +886,7 @@
         playMatchTone();
       } else {
         playNoMatchDong();
+        vibrateNoMatch();
       }
       status.innerHTML = matches.length
         ? '<span class="result-badge">✓ ' + (matches.length === 100 ? "İlk 100" : matches.length) + " Eşleşme Bulundu</span>"
